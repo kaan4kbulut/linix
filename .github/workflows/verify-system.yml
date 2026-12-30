@@ -78,4 +78,6 @@ jobs:
       - name: Run Isolated v4.0 Contract Suite & Full Windows Verification
         run: |
           python ./tests/verify_linix_core.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           ./tests/verify-linixos.ps1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

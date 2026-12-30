@@ -1305,14 +1305,24 @@ function Invoke-Build([string]$OverridePreset = "") {
     Write-Utf8Lf (Join-Path $genDir "system.toml.snapshot") (Read-Utf8 (Join-Path $RepoRoot "system.toml"))
     Write-Utf8Lf (Join-Path $genDir "system.lock.snapshot.json") $lockJson
 
+    $gitCommitSha = ((Invoke-SafeGit @("-C", $RepoRoot, "rev-parse", "HEAD")).Output.Trim())
     $genMeta = [ordered]@{
         generation_id   = $genId
+        git_commit      = $gitCommitSha
         created_at      = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
         preset          = [string]$eff.PresetId
         enabled_modules = @($eff.Modules)
         active_mcp      = @($activeMcp.Keys)
     }
     Write-Utf8Lf (Join-Path $genDir "generation.json") ($genMeta | ConvertTo-Json -Depth 6)
+
+    # Son 10 nesli tut (disk sismesi onlemi)
+    $allGens = @(Get-ChildItem (Join-Path $RepoRoot "var\generations") -Directory -Filter "gen-*" -ErrorAction SilentlyContinue | Sort-Object Name)
+    if ($allGens.Count -gt 10) {
+        foreach ($oldG in @($allGens | Select-Object -First ($allGens.Count - 10))) {
+            Remove-Item -Recurse -Force $oldG.FullName -ErrorAction SilentlyContinue
+        }
+    }
 
     Write-Host "Derlendi: $genId (Profil: $($eff.PresetId) | $($eff.Modules.Count) modul | $($activeMcp.Count) MCP)" -ForegroundColor Green
     return $genMeta
@@ -1512,6 +1522,10 @@ function Project-GlobalHarnesses([string]$GenId, [switch]$PreviewOnly, [string]$
 
     if ($hasCodex) {
         $codexTomlPath = Join-Path $effHome ".codex\config.toml"
+        if (Test-Path $codexTomlPath) {
+            New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
+            Copy-Item -Force $codexTomlPath (Join-Path $backupDir "codex-config.toml.bak")
+        }
         $beginMark = "# >>> linix-computer managed mcp >>>"
         $endMark = "# <<< linix-computer managed mcp <<<"
         $existingToml = if (Test-Path $codexTomlPath) { Read-Utf8 $codexTomlPath } else { "" }
@@ -2966,7 +2980,12 @@ function Invoke-Automation([string]$SubCmd = "list", [string]$ProjId = "", [stri
                 if (-not (Test-Path (Join-Path $wtAbs ".git"))) {
                     $prev = $ErrorActionPreference; $ErrorActionPreference = "Continue"
                     try {
-                        $wtOut = (& git -C $liveRepoCandidate worktree add -B $branchName $wtAbs HEAD 2>&1) -join " "
+                        $null = & git -C $liveRepoCandidate show-ref --verify --quiet ("refs/heads/" + $branchName) 2>&1
+                        if ($LASTEXITCODE -eq 0) {
+                            $wtOut = (& git -C $liveRepoCandidate worktree add $wtAbs $branchName 2>&1) -join " "
+                        } else {
+                            $wtOut = (& git -C $liveRepoCandidate worktree add -b $branchName $wtAbs HEAD 2>&1) -join " "
+                        }
                         $wtCode = $LASTEXITCODE
                     } finally { $ErrorActionPreference = $prev }
                     if ($wtCode -ne 0) {

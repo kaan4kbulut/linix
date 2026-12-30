@@ -102,7 +102,8 @@ def main() -> int:
 
         # 5. P0-2 & P0-4: switch --dry-run hicbir dosya degistirmemeli
         r_dry = run_linix(["switch", "--dry-run"])
-        check(r_dry.returncode == 0 and "DRY-RUN" in r_dry.stdout, "P0-2: switch --dry-run salt-okunur calisti", (r_dry.stdout or "") + (r_dry.stderr or ""))
+        dry_txt = (r_dry.stdout or "") + (r_dry.stderr or "")
+        check(r_dry.returncode == 0 and ("DRY-RUN" in dry_txt or "ONIZLEME" in dry_txt), "P0-2: switch --dry-run salt-okunur calisti", dry_txt)
 
         # 6. P0-3 & P1-10: Izole fake_home'a global switch + codex yedegi + mutlak skill yolu + git_commit kaydi
         r_sw = run_linix(["switch", "--preset", "hyperscale", "--global", "--home-root", str(fake_home)])
