@@ -1080,7 +1080,9 @@ function Invoke-Build([string]$OverridePreset = "") {
         if ([string]::IsNullOrWhiteSpace($claudeModel)) { $claudeModel = "sonnet" }
         $ocModel = [string]$modelsCfg["tiers.$tier"]["opencode_mapping"]
 
-        Write-Utf8Lf (Join-Path $agDir "plugin\agents\$agentName.md") $agRaw
+        $agTools = if ($readOnly) { "[read_file, search_web]" } else { "[read_file, edit_file, write_file, run_command, manage_task, search_web]" }
+        $agHeader = "---`nname: $agentName`ndescription: `"$descEsc`"`nsubagent: true`nmainAgent: false`ntools: $agTools`n---`n<!-- $Marker | tier=$tier | recommended_effort=$effort -->`n`n"
+        Write-Utf8Lf (Join-Path $agDir "plugin\agents\$agentName.md") ($agHeader + $fm.Body)
         Write-Utf8Lf (Join-Path $agDir "skills\$agentName\SKILL.md") $skRaw
 
         $clHeader = "---`nname: $agentName`ndescription: `"$descEsc`"`nmodel: $claudeModel`nmaxTurns: $maxTurns`n"
@@ -1368,6 +1370,34 @@ function Project-GlobalHarnesses([string]$GenId, [switch]$PreviewOnly, [string]$
         }
     }
 
+    $pyHelper = Resolve-RealPython
+    if ($hasClaude -and (-not [string]::IsNullOrWhiteSpace($pyHelper))) {
+        $clJsonPath = Join-Path $effHome ".claude.json"
+        if (Test-Path $clJsonPath) {
+            New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
+            Copy-Item -Force $clJsonPath (Join-Path $backupDir ".claude.json.bak") -ErrorAction SilentlyContinue
+        }
+        $srcClMcp = Join-Path $genDir "harnesses\claude\mcpServers.json"
+        $pyMergeCl = "import json, pathlib, sys; dst=pathlib.Path(sys.argv[1]); src=json.loads(pathlib.Path(sys.argv[2]).read_text(encoding='utf-8-sig')); cur=json.loads(dst.read_text(encoding='utf-8-sig')) if dst.exists() else {}; m=dict(cur.get('mcpServers') or {}); m.update(src.get('mcpServers') or {}); cur['mcpServers']=m; dst.write_text(json.dumps(cur, indent=2, ensure_ascii=False)+'\n', encoding='utf-8', newline='\n')"
+        $null = & $pyHelper -c $pyMergeCl $clJsonPath $srcClMcp
+        if ($LASTEXITCODE -ne 0) { throw "Claude ~/.claude.json MCP birlestirme hatasi" }
+        $written.Add($clJsonPath)
+    }
+
+    if ($hasOpenCode -and (-not [string]::IsNullOrWhiteSpace($pyHelper))) {
+        $ocJsonPath = Join-Path $effHome ".config\opencode\opencode.json"
+        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $ocJsonPath) | Out-Null
+        if (Test-Path $ocJsonPath) {
+            New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
+            Copy-Item -Force $ocJsonPath (Join-Path $backupDir "opencode.json.bak") -ErrorAction SilentlyContinue
+        }
+        $srcOcMcp = Join-Path $genDir "harnesses\opencode\opencode.json"
+        $pyMergeOc = "import json, pathlib, sys; dst=pathlib.Path(sys.argv[1]); src=json.loads(pathlib.Path(sys.argv[2]).read_text(encoding='utf-8-sig')); cur=json.loads(dst.read_text(encoding='utf-8-sig')) if dst.exists() else {'`$schema':'https://opencode.ai/config.json'}; m=dict(cur.get('mcp') or {}); m.update(src.get('mcp') or {}); cur['mcp']=m; dst.write_text(json.dumps(cur, indent=2, ensure_ascii=False)+'\n', encoding='utf-8', newline='\n')"
+        $null = & $pyHelper -c $pyMergeOc $ocJsonPath $srcOcMcp
+        if ($LASTEXITCODE -ne 0) { throw "OpenCode opencode.json MCP birlestirme hatasi" }
+        $written.Add($ocJsonPath)
+    }
+
     if ($hasCodex) {
         $codexTomlPath = Join-Path $effHome ".codex\config.toml"
         $beginMark = "# >>> linix-computer managed mcp >>>"
@@ -1431,7 +1461,10 @@ function Invoke-Switch([string]$OverridePreset = "", [switch]$ApplyGlobal, [swit
     Invoke-Telemetry -Quiet | Out-Null
     Write-Host "Aktif nesil etkinlestirildi: $($genMeta.generation_id) (self_contained + canli telemetri guncellendi)" -ForegroundColor Cyan
 
-    if ($ApplyGlobal -or $PreviewOnly) {
+    $sysIso = [string]((Read-LinixToml (Join-Path $RepoRoot "system.toml"))["system"]["isolation_mode"])
+    $autoGlobal = (-not $PreviewOnly) -and [string]::IsNullOrWhiteSpace($TargetHome) -and ($env:LINIX_TEST_LOCAL_ONLY -ne "1") -and (($sysIso -eq "global") -or (Test-Path (Join-Path $RepoRoot "var\generations\active-links.local.json")))
+
+    if ($ApplyGlobal -or $PreviewOnly -or $autoGlobal) {
         Project-GlobalHarnesses -GenId ([string]$genMeta.generation_id) -PreviewOnly:$PreviewOnly -TargetHome $TargetHome
     }
 }
@@ -1482,7 +1515,7 @@ function Invoke-Rollback {
     }
     Write-Utf8Lf $currPath ($currData | ConvertTo-Json -Depth 6)
 
-    if (Test-Path (Join-Path $RepoRoot "var\generations\active-links.local.json")) {
+    if (($env:LINIX_TEST_LOCAL_ONLY -ne "1") -and (Test-Path (Join-Path $RepoRoot "var\generations\active-links.local.json"))) {
         Project-GlobalHarnesses -GenId $targetGen
     }
     Write-Host "Atomik geri alma (rollback) tamamlandi -> $targetGen (Profil: $($gMeta.preset))" -ForegroundColor Green
@@ -1799,7 +1832,8 @@ function Invoke-Upgrade([switch]$SkipPull, [switch]$ForceGlobal) {
     Write-Host "[3/5] Teknoloji radari bayatlama ve 27-modul kor nokta denetimi kosuluyor..." -ForegroundColor Cyan
     Invoke-RadarAudit
 
-    $applyGlob = $ForceGlobal -or (Test-Path (Join-Path $RepoRoot "var\generations\active-links.local.json"))
+    $sysIsoUpg = [string]((Read-LinixToml (Join-Path $RepoRoot "system.toml"))["system"]["isolation_mode"])
+    $applyGlob = $ForceGlobal -or (($env:LINIX_TEST_LOCAL_ONLY -ne "1") -and (($sysIsoUpg -eq "global") -or (Test-Path (Join-Path $RepoRoot "var\generations\active-links.local.json"))))
     Write-Host ("[4/5] Yeni nesil derleniyor ve etkinlestiriliyor (Kuresel Baglama: {0})..." -f $applyGlob) -ForegroundColor Cyan
     Invoke-Switch -ApplyGlobal:$applyGlob
 
@@ -2519,9 +2553,11 @@ function Invoke-Project([string]$SubCmd = "list", [string]$PArg1 = "", [string]$
             $baseAg = Split-MarkdownFrontmatter (Read-Utf8 (Join-Path $RepoRoot "modules\$bm\AGENT.md"))
             $titleEsc = ([string]$r["title"] + " — " + [string]$r["mission"]) -replace '"', '\"'
             $ownedStr = if ($owned.Count -gt 0) { ($owned -join ", ") } else { "(salt-okunur / tum depo inceleme)" }
-            $hdr = "---`nname: $projId-$rName`ndescription: `"$titleEsc`"`nmodel: $claudeModel`n"
+            $hdr = "---`nname: $projId-$rName`ndescription: `"$titleEsc`"`nmodel: $claudeModel`nsubagent: true`nmainAgent: false`n"
             if ($perm -eq "read_only") {
-                $hdr += "tools: Read, Grep, Glob, WebSearch, WebFetch`ndisallowedTools: Write, Edit, Bash`n"
+                $hdr += "tools: [read_file, search_web]`ndisallowedTools: Write, Edit, Bash`n"
+            } else {
+                $hdr += "tools: [read_file, edit_file, write_file, run_command, manage_task, search_web]`n"
             }
             $hdr += "---`n<!-- $Marker | project=$projId | role=$rName | tier=$tier#$effort -->`n`n"
             $bt = [string][char]0x60
