@@ -124,10 +124,8 @@ def main() -> int:
         # 8. P0-1: project build .claude/settings.json icine onFailure:block + permissions.deny yazmali
         proj_out = td_p / "proj_out"
         proj_out.mkdir()
-        p_id = "co-up" if (clone_dir / "projects" / "games-and-netcode" / "co-up").exists() else ""
-        if not p_id:
-            run_linix(["project", "init", "systems", "iso-demo"])
-            p_id = "iso-demo"
+        p_id = "iso-demo"
+        run_linix(["project", "init", "systems", p_id])
         r_pb = run_linix(["project", "build", p_id, "--target-dir", str(proj_out)])
         cl_set_p = proj_out / ".claude" / "settings.json"
         cl_set_ok = False
