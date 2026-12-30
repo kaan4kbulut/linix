@@ -34,6 +34,9 @@ jobs:
       - name: Run Isolated v4.0 Contract & Security Suite (Python 3.10+)
         run: python3 ./tests/verify_linix_core.py
 
+      - name: Run Kernel Runtime Engine Test Suite (Python 3.10+)
+        run: python3 ./tests/test_linix_runtime.py
+
       - name: Verify system check, dotfiles, migrate & upgrade (Bash 5)
         run: |
           chmod +x ./linix ./sbin/linixctl.sh
@@ -59,6 +62,7 @@ jobs:
           /bin/bash ./linix telemetry
           /bin/bash ./linix check
           python3 ./tests/verify_linix_core.py
+          python3 ./tests/test_linix_runtime.py
 
   verify-windows:
     name: Windows PowerShell TDD, Isolated Suite & Gitleaks
@@ -78,6 +82,8 @@ jobs:
       - name: Run Isolated v4.0 Contract Suite & Full Windows Verification
         run: |
           python ./tests/verify_linix_core.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python ./tests/test_linix_runtime.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           ./tests/verify-linixos.ps1
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

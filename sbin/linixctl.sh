@@ -1659,6 +1659,24 @@ PY
   exit 1
 }
 
+cmd_runtime() {
+  local sub="$1"
+  shift || true
+  if ! has_real_python3; then
+    echo "HATA: Fail-closed — linix ${sub} icin Python 3.10+ yorumlayicisi gerekli." >&2
+    exit 1
+  fi
+  "$PY_BIN" -c "import sys; assert sys.version_info >= (3, 10)" >/dev/null 2>&1 || {
+    echo "HATA: Fail-closed — linix ${sub} icin Python 3.10+ yorumlayicisi gerekli (bulunan: ${PY_BIN})." >&2
+    exit 1
+  }
+  if [[ $# -gt 0 ]]; then
+    exec "$PY_BIN" "${REPO_ROOT}/sbin/linix_runtime.py" "$sub" "$@"
+  else
+    exec "$PY_BIN" "${REPO_ROOT}/sbin/linix_runtime.py" "$sub"
+  fi
+}
+
 case "$CMD" in
   status)      cmd_status ;;
   telemetry)   cmd_telemetry 0 ;;
@@ -1678,6 +1696,10 @@ case "$CMD" in
   automation)  cmd_automation "$@" ;;
   dotfiles)    cmd_dotfiles "$@" ;;
   migrate)     cmd_migrate ;;
+  run)         cmd_runtime "run" "$@" ;;
+  ps)          cmd_runtime "ps" "$@" ;;
+  logs)        cmd_runtime "logs" "$@" ;;
+  review)      cmd_runtime "review" "$@" ;;
   learn)
     printf '\n## %s — %s\n- %s\n' "$(date +%Y-%m-%d)" "${1:?Baslik gerekli}" "${2:?Not gerekli}" >> "${REPO_ROOT}/var/memory/lessons.md"
     echo "Kalici hafizaya eklendi."
@@ -1729,7 +1751,7 @@ EOF
     fi
     ;;
   *)
-    echo "Kullanim: ./linix <status | telemetry | doctor | check | build | switch | models | accounts | login | quota | project | automation | swarm | dotfiles | migrate | plan | capture | learn | radar | radar-audit | experiment | upgrade | sync>" >&2
+    echo "Kullanim: ./linix <status | telemetry | doctor | check | build | switch | models | accounts | login | quota | project | automation | swarm | dotfiles | migrate | plan | capture | learn | radar | radar-audit | experiment | upgrade | sync | run | ps | logs | review>" >&2
     exit 1
     ;;
 esac
