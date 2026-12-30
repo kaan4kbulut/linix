@@ -652,6 +652,8 @@ def handle_rpc(msg: Dict[str, Any]) -> Optional[Dict[str, Any]]:
         targs = params.get("arguments") if isinstance(params.get("arguments"), dict) else {}
         if tname not in DISPATCH:
             return {"jsonrpc": "2.0", "id": req_id, "error": {"code": -32601, "message": f"Bilinmeyen arac: {tname}"}}
+        if tname == "linix_quota_status" and "home_override" in targs:
+            targs = {k: v for k, v in targs.items() if k != "home_override"}
         try:
             res = DISPATCH[tname](targs)
             return {

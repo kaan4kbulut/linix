@@ -26,7 +26,8 @@ modules = [
 ]
 
 required_mcp = ["linix_os", "context7", "fetch"]
-required_binaries = ["git", "cargo", "rg", "gitleaks"]
+optional_oss_tools = ["codegraph", "beads", "vibe-kanban"]
+required_binaries = ["git", "cargo", "rg", "ast-grep", "gitleaks", "osv-scanner"]
 verification_gates = ["cargo check --workspace", "cargo test --workspace"]
 target_harnesses = ["antigravity", "claude", "codex", "opencode"]
 

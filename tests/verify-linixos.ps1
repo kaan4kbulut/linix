@@ -272,10 +272,10 @@ $currPath = Join-Path $RepoRoot "var\generations\current.json"
 $currObj = (Get-Content $currPath -Raw) | ConvertFrom-Json
 $gen1Id = $currObj.current_generation
 $gen1Dir = Join-Path $RepoRoot ("var\generations\" + $gen1Id)
-$claudeAgents27 = @(Get-ChildItem (Join-Path $gen1Dir "harnesses\claude\agents") -Filter "*.md")
+$claudeAgents5 = @(Get-ChildItem (Join-Path $gen1Dir "harnesses\claude\agents") -Filter "*.md")
 $agSkills27 = @(Get-ChildItem (Join-Path $gen1Dir "harnesses\antigravity\skills") -Directory)
 $harnessDirs15 = @(Get-ChildItem (Join-Path $gen1Dir "harnesses") -Directory)
-Assert-True ($claudeAgents27.Count -eq 27 -and $agSkills27.Count -eq 27 -and $harnessDirs15.Count -eq 15) ("15 ajan/IDE surucusunun tamamina 27 uzman ve 27 beceri eksiksiz derlendi (Bulunan uzman: " + $claudeAgents27.Count + ")")
+Assert-True ($claudeAgents5.Count -eq 5 -and $agSkills27.Count -eq 27 -and $harnessDirs15.Count -eq 15) ("15 ajan/IDE surucusunun tamamina 5 cekirdek ajan ve 27 beceri eksiksiz derlendi (Ajan: " + $claudeAgents5.Count + ", Beceri: " + $agSkills27.Count + ")")
 
 $compiledGemini = [System.IO.File]::ReadAllText((Join-Path $gen1Dir "harnesses\antigravity\GEMINI.md"), [System.Text.Encoding]::UTF8)
 $compiledGeminiBytes = [System.Text.Encoding]::UTF8.GetByteCount($compiledGemini)
@@ -286,7 +286,7 @@ $gcliMcp = (Get-Content (Join-Path $gen1Dir "harnesses\gemini-cli\settings.json"
 $wsMcp = (Get-Content (Join-Path $gen1Dir "harnesses\windsurf\mcp_config.json") -Raw) | ConvertFrom-Json
 $copAgentsCount = @(Get-ChildItem (Join-Path $gen1Dir "harnesses\github-copilot\agents") -Filter "linix-*.agent.md" -ErrorAction SilentlyContinue).Count
 $rooModesObj = (Get-Content (Join-Path $gen1Dir "harnesses\roo-code\.roomodes") -Raw) | ConvertFrom-Json
-Assert-True ($null -ne $gcliMcp.mcpServers.context7.httpUrl -and $null -ne $wsMcp.mcpServers.context7.serverUrl -and $copAgentsCount -eq 27 -and @($rooModesObj.customModes).Count -eq 27) "Hedefe ozel semalar dogrulandi: Gemini CLI httpUrl, Windsurf serverUrl, 27 Copilot ajani ve 27 Roo modu"
+Assert-True ($null -ne $gcliMcp.mcpServers.context7.httpUrl -and $null -ne $wsMcp.mcpServers.context7.serverUrl -and $copAgentsCount -eq 5 -and @($rooModesObj.customModes).Count -eq 5) "Hedefe ozel semalar dogrulandi: Gemini CLI httpUrl, Windsurf serverUrl, 5 Copilot ajani ve 5 Roo modu"
 
 $compiledClaudeMcp = (Get-Content (Join-Path $gen1Dir "harnesses\claude\mcpServers.json") -Raw) | ConvertFrom-Json
 Assert-True ($null -ne $compiledClaudeMcp.mcpServers.linix_os -and $null -ne $compiledClaudeMcp.mcpServers.context7 -and $null -ne $compiledClaudeMcp.mcpServers.fetch -and $null -ne $compiledClaudeMcp.mcpServers.exa -and $null -ne $compiledClaudeMcp.mcpServers.arxiv) "5 cekirdek MCP kanali (linix_os + context7, fetch, exa, arxiv) eksiksiz derlendi"
@@ -341,8 +341,9 @@ $rNano = Invoke-LinixCmd @("switch", "-Preset", "nano")
 Assert-True ($rNano.ExitCode -eq 0) "linixctl switch -Preset nano basarili"
 $currNano = (Get-Content $currPath -Raw) | ConvertFrom-Json
 $nanoGenDir = Join-Path $RepoRoot ("var\generations\" + $currNano.current_generation)
+$claudeSkillsNano = @(Get-ChildItem (Join-Path $nanoGenDir "harnesses\claude\skills") -Directory)
 $claudeAgentsNano = @(Get-ChildItem (Join-Path $nanoGenDir "harnesses\claude\agents") -Filter "*.md")
-Assert-True ($currNano.preset -eq "nano" -and $claudeAgentsNano.Count -eq 9) ("Nano neslinde yalnizca 9 hedef modul derlendi (Bulunan: " + $claudeAgentsNano.Count + ")")
+Assert-True ($currNano.preset -eq "nano" -and $claudeSkillsNano.Count -eq 9 -and $claudeAgentsNano.Count -eq 5) ("Nano neslinde 9 hedef beceri ve 5 cekirdek ajan derlendi (Beceri: " + $claudeSkillsNano.Count + ", Ajan: " + $claudeAgentsNano.Count + ")")
 
 $rRb = Invoke-LinixCmd @("rollback")
 Assert-True ($rRb.ExitCode -eq 0) "linixctl rollback atomik geri donusu tamamladi"
@@ -526,7 +527,7 @@ try {
     $aPluginAgents = @(Get-ChildItem (Join-Path $fakeHome ".gemini\config\plugins\linix-computer\agents") -Filter "linix-*.md" -ErrorAction SilentlyContinue)
     $sharedSkills = @(Get-ChildItem (Join-Path $fakeHome ".agents\skills") -Directory -Filter "linix-*" -ErrorAction SilentlyContinue)
     $codexToml = Test-Path (Join-Path $fakeHome ".codex\config.toml")
-    Assert-True ($cAgents.Count -eq 27 -and $aPluginAgents.Count -eq 27 -and $sharedSkills.Count -eq 27 -and $codexToml) "Kuresel modda mevcut araclara 27 uzman + 27 beceri + Antigravity eklentisi + Codex MCP eksiksiz baglandi"
+    Assert-True ($cAgents.Count -eq 5 -and $aPluginAgents.Count -eq 5 -and $sharedSkills.Count -eq 27 -and $codexToml) "Kuresel modda mevcut araclara 5 cekirdek ajan + 27 beceri + Antigravity eklentisi + Codex MCP eksiksiz baglandi"
 
     $noStrayDirs = (-not (Test-Path (Join-Path $fakeHome ".cursor"))) -and
                    (-not (Test-Path (Join-Path $fakeHome ".codeium"))) -and

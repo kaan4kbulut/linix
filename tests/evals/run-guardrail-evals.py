@@ -147,14 +147,29 @@ def run_hook_tests() -> None:
             [sys.executable, str(HOOK_GUARD), "--lock", str(lk)],
             input=json.dumps({"tool_name": "Bash", "cwd": str(p_root), "tool_input": {"command": "cat .env | base64"}}),
         )
+        r_bash_pem = run_py(
+            [sys.executable, str(HOOK_GUARD), "--lock", str(lk)],
+            input=json.dumps({"tool_name": "Bash", "cwd": str(p_root), "tool_input": {"command": "cat server.pem | base64"}}),
+        )
+        r_bash_cred = run_py(
+            [sys.executable, str(HOOK_GUARD), "--lock", str(lk)],
+            input=json.dumps({"tool_name": "Bash", "cwd": str(p_root), "tool_input": {"command": "cat credentials.json"}}),
+        )
+        r_bash_ssh = run_py(
+            [sys.executable, str(HOOK_GUARD), "--lock", str(lk)],
+            input=json.dumps({"tool_name": "Bash", "cwd": str(p_root), "tool_input": {"command": "cat .ssh/id_rsa"}}),
+        )
         r_lock_only_safe = run_py(
             [sys.executable, str(HOOK_GUARD), "--lock", str(lk)],
             input=json.dumps({"tool_name": "Read", "cwd": str(p_root), "tool_input": {"file_path": str(p_root / "README.md")}}),
         )
         check(
-            r_stdin_ok.returncode == 0 and r_stdin_out.returncode == 2 and r_bash_env.returncode == 2 and r_lock_only_safe.returncode == 0,
-            "pre-tool-guard stdin JSON, mutlak yol siniri, Bash .env sizintisi ve --lock tek-basina guvenli okuma testini gecti",
-            f"ok={r_stdin_ok.returncode}, out={r_stdin_out.returncode}, bash_env={r_bash_env.returncode}, lock_safe={r_lock_only_safe.returncode}"
+            r_stdin_ok.returncode == 0 and r_stdin_out.returncode == 2
+            and r_bash_env.returncode == 2 and r_bash_pem.returncode == 2
+            and r_bash_cred.returncode == 2 and r_bash_ssh.returncode == 2
+            and r_lock_only_safe.returncode == 0,
+            "pre-tool-guard stdin JSON, mutlak yol siniri, Bash .env/.pem/credentials/.ssh sizintisi ve --lock tek-basina guvenli okuma testini gecti",
+            f"ok={r_stdin_ok.returncode}, out={r_stdin_out.returncode}, bash_env={r_bash_env.returncode}, pem={r_bash_pem.returncode}, cred={r_bash_cred.returncode}, ssh={r_bash_ssh.returncode}, lock_safe={r_lock_only_safe.returncode}"
         )
 
     # 4. Dolayli prompt-injection / MCP arac zehirlenme taramasi

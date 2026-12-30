@@ -176,3 +176,54 @@ category = "ai_engine"
 hosts = ["workstation-win11", "server-linux"]
 probe_cmd = "opencode"
 mise = "npm:opencode-ai"
+
+[apps.chezmoi]
+title = "Chezmoi Çapraz-OS Dotfiles ve Şifreli Yapılandırma Yöneticisi (MIT)"
+category = "core"
+hosts = ["workstation-win11", "server-linux"]
+probe_cmd = "chezmoi"
+winget = "twpayne.chezmoi"
+mise = "chezmoi"
+
+[apps.osv_scanner]
+title = "Google OSV-Scanner Açık Kaynak Bağımlılık CVE Tarayıcısı (Apache-2.0)"
+category = "security"
+hosts = ["workstation-win11", "server-linux"]
+probe_cmd = "osv-scanner"
+winget = "Google.OSV-Scanner"
+mise = "osv-scanner"
+
+[apps.ccusage]
+title = "ccusage Çevrimdışı Claude/Codex/OpenCode Token ve Maliyet Analizi (MIT)"
+category = "ai_observability"
+hosts = ["workstation-win11", "server-linux"]
+probe_cmd = "ccusage"
+mise = "npm:ccusage"
+
+[apps.codegraph]
+title = "CodeGraph Yerel Ön-İndeksli Kod Bilgi Çizgesi MCP (colbymchenry/codegraph MIT)"
+category = "ai_code_intel"
+hosts = ["workstation-win11", "server-linux"]
+probe_cmd = "codegraph"
+mise = "npm:@colbymchenry/codegraph"
+
+[apps.qmd]
+title = "QMD Yerel Markdown & Bilgi Tabanı Arama Motoru (tobi/qmd MIT)"
+category = "ai_memory"
+hosts = ["workstation-win11", "server-linux"]
+probe_cmd = "qmd"
+mise = "npm:@tobilu/qmd"
+
+[apps.beads]
+title = "Beads Git-Tabanlı Ajan Görev ve Bellek Grafı (gastownhall/beads MIT)"
+category = "ai_orchestration"
+hosts = ["workstation-win11", "server-linux"]
+probe_cmd = "bd"
+mise = "go:github.com/gastownhall/beads/cmd/bd"
+
+[apps.vibe_kanban]
+title = "Vibe Kanban Çok-Ajanlı Git Worktree Kontrol Panosu (BloopAI Rust Apache-2.0)"
+category = "ai_orchestration"
+hosts = ["workstation-win11", "server-linux"]
+probe_cmd = "vibe-kanban"
+mise = "npm:vibe-kanban"

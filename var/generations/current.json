@@ -1,6 +1,6 @@
 {
-  "current_generation": "gen-0008",
-  "previous_generation": "gen-0007",
+  "current_generation": "gen-0014",
+  "previous_generation": "gen-0013",
   "preset": "hyperscale",
   "module_count": 27,
   "enabled_modules": [
@@ -32,7 +32,7 @@
     "82-knowledge-publishing-edu",
     "83-quant-finance-legal"
   ],
-  "updated_at": "2026-12-30T17:41:43Z",
+  "updated_at": "2026-12-30T18:12:30Z",
   "history": [
     "gen-0001",
     "gen-0002",
@@ -40,6 +40,11 @@
     "gen-0005",
     "gen-0006",
     "gen-0007",
-    "gen-0008"
+    "gen-0008",
+    "gen-0009",
+    "gen-0011",
+    "gen-0012",
+    "gen-0013",
+    "gen-0014"
   ]
 }

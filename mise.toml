@@ -1,0 +1,16 @@
+# ============================================================================
+# Linix-Computer — Çapraz-OS Bildirimsel Açık Kaynak Araç Zinciri (jdx/mise)
+# ============================================================================
+# Yeni makinede (Windows / Linux / macOS) tek komutla kurulum:
+#   mise install
+# Tüm araçlar MIT / Apache-2.0 lisanslı, aktif ve sıfır-sır açık kaynak ikilileridir.
+
+[tools]
+uv = "latest"
+ripgrep = "latest"
+ast-grep = "latest"
+gitleaks = "latest"
+jq = "latest"
+duckdb = "latest"
+typst = "latest"
+osv-scanner = "latest"

@@ -259,7 +259,7 @@ cmd_check() {
       esac
     else
       case "$bname" in
-        .git|.cursorrules|.gitattributes|.gitignore|.gitleaks.toml|AGENTS.md|CLAUDE.md|GEMINI.md|LICENSE|README.md|linix|linix.cmd|system.lock.json|system.toml) ;;
+        .git|.cursorrules|.gitattributes|.gitignore|.gitleaks.toml|AGENTS.md|CLAUDE.md|GEMINI.md|LICENSE|README.md|linix|linix.cmd|mise.toml|system.lock.json|system.toml) ;;
         *) echo "HATA: FHS Dizin Tertibi Ihlali (Anti-Sprawl - kernel/05): Kok dizinde sahipsiz dosya '${bname}'" >&2; errors=$((errors+1)) ;;
       esac
     fi
@@ -311,6 +311,8 @@ if lock_p.exists():
         errs.append(f"Sapma: system.toml={preset} ama system.lock.json={lobj.get('active_preset')}")
     locked = lobj.get("files") or {}
     targets = [root / "system.toml"]
+    if (root / "mise.toml").exists():
+        targets.append(root / "mise.toml")
     for sub in ("boot", "kernel", "etc", "ext", "harnesses", "modules", "pkg", "projects", "repos", "workflows"):
         b = root / sub
         if b.exists():
@@ -351,15 +353,22 @@ cmd_build_or_switch() {
   shift || true
   local new_preset=""
   local apply_global=0
+  local dry_run=0
   local home_override=""
   while [[ $# -gt 0 ]]; do
     case "$1" in
       --preset|-Preset) shift; new_preset="${1:-}" ;;
       --global|-Global) apply_global=1 ;;
+      --dry-run|-DryRun) dry_run=1 ;;
       --home-root|-HomeRoot) shift; home_override="${1:-}" ;;
     esac
     shift || true
   done
+  if [[ "$dry_run" -eq 1 ]]; then
+    local preview_preset="${new_preset:-$(active_preset)}"
+    echo "[DRY-RUN] Salt-okunur onizleme (hicbir dosya veya nesil degistirilmedi): mode=${mode} | preset=${preview_preset} | global=${apply_global}"
+    return 0
+  fi
   if [[ -n "$new_preset" ]]; then
     [[ -f "${REPO_ROOT}/etc/presets/${new_preset}.toml" ]] || { echo "Preset yok: $new_preset" >&2; exit 1; }
     sed -i.bak "s/^active_preset = \"[^\"]*\"/active_preset = \"${new_preset}\"/" "${REPO_ROOT}/system.toml" && rm -f "${REPO_ROOT}/system.toml.bak"
@@ -411,7 +420,7 @@ PY
            "${gen_dir}/harnesses/claude/agents" \
            "${gen_dir}/harnesses/claude/skills" \
            "${gen_dir}/harnesses/codex/skills" \
-           "${gen_dir}/harnesses/opencode/agent" \
+           "${gen_dir}/harnesses/opencode/agents" \
            "${gen_dir}/harnesses/gemini-cli" \
            "${gen_dir}/harnesses/cursor/rules" \
            "${gen_dir}/harnesses/windsurf" \
@@ -494,7 +503,7 @@ l0_rules = "\n".join([
     "- **Yasa 10 (Guvenlik & Sifir-Sir):** API anahtari, token, parola ve ozel IP/Tailscale IP asla koda/Git'e yazilmaz. `.env` ve `.env.*` dosyalarini okuma veya yazdirma. Yuksek etkili islemler (`etc/gates.toml`) icin kullanici onayi al.",
     "- **Yasa 20 (Dogruluk & Radar):** Surum/API/benchmark uydurma; once `context7`/`fetch`/resmi dokuman dogrula. `usr/share/radar/2026-SOTA-MATRISI.md` icinde Hold olan araci secme. Sayisal hesabi betikle yap.",
     "- **Yasa 25 (5-Eksenli Derinlik & Zorunlu Gorsel Onay):** Dayaniklilik/kenar durumlari, guvenlik, performans butcesi, gorsel zanaat ve bagimsiz dogrulamayi varsayilan tamamla. UI/TUI/gorsel islerde once `linix-31-client-ui-craft` ve `linix-64-creative-visual-design` oku; koddan once kullaniciya etkilesimli gorsel onizleme sun; teslimden once gercek render/PNG uzerinden 10 maddeli Anti-AI-Slop denetimi yap.",
-    "- **Yasa 30 (Kalite, TDD & [P0] Kapisi):** Cok modullu iste once sozlesme kilitle. Red->Green TDD uygula; testi silip gevsetme (*reward hacking*) yasak. Calistirilmayan adima 'gecti' deme. Yalnizca `dosya:satir` kanitli [P0] bulgusu isi durdurur.",
+    "- **Yasa 30 (Kalite, TDD, Minimal Kod & [P0]):** Once sozlesme kilitle. Red->Green TDD uygula; test hilesi yasak. Ucler Kurali, sadece sinirda dogrulama, teslim oncesi Diff-Trim budama ve once acik kaynak (Build vs. Reuse) zorunlu. Yalnizca `dosya:satir` kanitli [P0] durdurur.",
     "- **Yasa 35 (Canli /proc Telemetri):** Tarih/saat/cihaz/RAM/disk bilgisini ezberden degil `linix telemetry` veya `var/run/telemetry.local.json` ciktisindan oku.",
     "- **Yasa 40 (4-Katmanli Bellek):** Durum: `var/state/WORLD_STATE.md` | Tercihler: `var/memory/preferences.md` | Dersler: `var/memory/lessons.md` (`linix learn`) | Deneyler: `var/memory/experiments.md`.",
     "- **Yasa 45 (Model, Efor, Kota & Swarm):** Goreve gore `linix_os` MCP (`linix_recommend_model`, `linix_quota_status`) ile 5 kademeli efor (`minimal|low|medium|high|xhigh`) sec. Kisisel sinir modelleri (`neon/carbon/helium/hydrogen`) otomasyonda kullanma. Paralel islerde dosya siniri veya `git worktree` izolasyonu zorunlu.",
@@ -520,7 +529,7 @@ ws_compact = "\n".join([
     "- Yasa 10: Sifir sir; .env* okuma/yazdirma; ozel IP yazma; gates.toml icin onay al.",
     "- Yasa 20: Surum/API uydurma; context7/fetch ile dogrula; Hold araclari secme.",
     "- Yasa 25: 5-eksenli derinlik; gorsel/UI islerinde CR-64 + SW-31 oku, koddan once onizleme sun, PNG render denetimi yap.",
-    "- Yasa 30: Sozlesme kilitle, Red->Green TDD, test hilesi yasak, yalnizca kanitli [P0] durdurur.",
+    "- Yasa 30: Sozlesme kilitle, Red->Green TDD, test hilesi yasak, Ucler Kurali + Diff-Trim + Build-vs-Reuse, yalnizca kanitli [P0] durdurur.",
     "- Yasa 35: Canli saat/cihaz/RAM icin linix telemetry kullan.",
     "- Yasa 40: Hafiza dosyalari var/state/WORLD_STATE.md ve var/memory/ altinda.",
     "- Yasa 45: Model/efor/kota icin linix_os MCP kullan; neon/carbon/helium/hydrogen otomasyonda koru.",
@@ -658,24 +667,29 @@ def parse_fm(raw_text):
 (hdir / "github-copilot" / "agents").mkdir(parents=True, exist_ok=True)
 roo_modes = []
 
+# 4a. Tum etkin modullerin becerileri (SKILL.md - Progressive Disclosure)
 for m in mods:
-    mdir = root / "modules" / m
-    aname = f"linix-{m}"
-    mt = mod.read_linix_toml(mdir / "module.toml")
-    m_sec = mt.get("module") or {}
-    tier = str(m_sec.get("tier", "workhorse"))
-    ro = bool(m_sec.get("read_only", False))
-    max_t = int(m_sec.get("max_turns", 25))
-    m_code = str(m_sec.get("code", m))
-    t_sec = models_cfg.get(f"tiers.{tier}") or {}
-    effort = str(t_sec.get("default_effort") or "medium")
-    claude_m = str(t_sec.get("claude_mapping") or "sonnet")
-    oc_m = str(t_sec.get("opencode_mapping") or "")
-    ag_raw = (mdir / "AGENT.md").read_text(encoding="utf-8-sig")
-    sk_raw = (mdir / "SKILL.md").read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+    sk_raw = (root / "modules" / m / "SKILL.md").read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+    for sk_root in ("antigravity/skills", "claude/skills", "codex/skills"):
+        sd = hdir / sk_root / f"linix-{m}"
+        sd.mkdir(parents=True, exist_ok=True)
+        (sd / "SKILL.md").write_text(sk_raw, encoding="utf-8", newline="\n")
+
+# 4b. 5 Keskin Cekirdek Alt-Ajan (etc/agents/*.md -> dusuk onyukleme tokeni + kor denetci)
+core_agents_dir = root / "etc" / "agents"
+for af in sorted(core_agents_dir.glob("*.md")) if core_agents_dir.exists() else []:
+    ag_raw = af.read_text(encoding="utf-8-sig")
     fm_meta, body = parse_fm(ag_raw)
+    aname = str(fm_meta.get("name") or f"linix-{af.stem}")
     desc = str(fm_meta.get("description", ""))
     desc_esc = desc.replace("\\", "\\\\").replace('"', '\\"')
+    tier = str(fm_meta.get("tier") or "workhorse")
+    t_sec = models_cfg.get(f"tiers.{tier}") or {}
+    effort = str(fm_meta.get("effort") or t_sec.get("default_effort") or "medium")
+    ro = str(fm_meta.get("read_only", "false")).lower() == "true"
+    max_t = int(fm_meta.get("max_turns") or 25)
+    claude_m = str(t_sec.get("claude_mapping") or "sonnet")
+    oc_m = str(t_sec.get("opencode_mapping") or "")
 
     ag_tools = "[read_file, search_web]" if ro else "[read_file, edit_file, write_file, run_command, manage_task, search_web]"
     (hdir / "antigravity" / "plugin" / "agents" / f"{aname}.md").write_text(
@@ -700,19 +714,17 @@ for m in mods:
     )
     roo_modes.append({
         "slug": aname,
-        "name": f"Linix {m_code} ({tier}#{effort})",
+        "name": f"Linix {af.stem.upper()} ({tier}#{effort})",
         "roleDefinition": desc,
         "groups": ["read", "browser", "mcp"] if ro else ["read", "edit", "command", "browser", "mcp"],
     })
-    for sk_root in ("antigravity/skills", "claude/skills", "codex/skills"):
-        sd = hdir / sk_root / aname
-        sd.mkdir(parents=True, exist_ok=True)
-        (sd / "SKILL.md").write_text(sk_raw, encoding="utf-8", newline="\n")
 
 (hdir / "roo-code" / ".roomodes").write_text(json.dumps({"customModes": roo_modes}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 # 5. system.lock.json & generation.json & current.json
 files, targets = {}, [root / "system.toml"]
+if (root / "mise.toml").exists():
+    targets.append(root / "mise.toml")
 for sub in ("boot", "kernel", "etc", "ext", "harnesses", "modules", "pkg", "projects", "repos", "workflows"):
     b = root / sub
     if b.exists():
@@ -906,7 +918,7 @@ now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"
 p.write_text(json.dumps({"generation": gen_id, "home_root": h, "updated_at": now}, indent=2) + "\n", encoding="utf-8", newline="\n")
 PY
     fi
-    echo "Kuresel ajan hedefleri (Sifir-Cop HOME + 27 uzman + 27 beceri + linix_os MCP) ${gen_id} nesline baglandi (${eff_home})."
+    echo "Kuresel ajan hedefleri (Sifir-Cop HOME + 5 cekirdek ajan + 27 beceri + linix_os MCP) ${gen_id} nesline baglandi (${eff_home})."
   fi
   echo "Tamamlandi (${mode}): ${gen_id} (Profil: ${preset})"
 }

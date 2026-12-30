@@ -298,6 +298,7 @@ function Split-MarkdownFrontmatter([string]$Text) {
 function Get-LockableRelativeFiles {
     $rels = New-Object System.Collections.Generic.List[string]
     $rels.Add("system.toml")
+    if (Test-Path (Join-Path $RepoRoot "mise.toml")) { $rels.Add("mise.toml") }
     foreach ($sub in @("boot", "kernel", "etc", "ext", "harnesses", "modules", "pkg", "projects", "repos", "workflows")) {
         $base = Join-Path $RepoRoot $sub
         if (Test-Path $base) {
@@ -724,7 +725,7 @@ function Test-SystemIntegrity([switch]$CheckLock, [switch]$RunGitleaks) {
 
     # 1. FHS Kök Dizin Tertip Yasası (Anti-Sprawl — kernel/05)
     $allowedRootDirs = @(".git", ".github", "boot", "etc", "ext", "harnesses", "kernel", "mnt", "modules", "pkg", "projects", "repos", "sbin", "tests", "usr", "var", "workflows")
-    $allowedRootFiles = @(".git", ".cursorrules", ".gitattributes", ".gitignore", ".gitleaks.toml", "AGENTS.md", "CLAUDE.md", "GEMINI.md", "LICENSE", "README.md", "linix", "linix.cmd", "system.lock.json", "system.toml")
+    $allowedRootFiles = @(".git", ".cursorrules", ".gitattributes", ".gitignore", ".gitleaks.toml", "AGENTS.md", "CLAUDE.md", "GEMINI.md", "LICENSE", "README.md", "linix", "linix.cmd", "mise.toml", "system.lock.json", "system.toml")
     foreach ($item in @(Get-ChildItem -Force -Path $RepoRoot -ErrorAction SilentlyContinue)) {
         if ($item.Name -like "*.linix.tmp") { continue }
         if ($item.PSIsContainer) {
@@ -1048,7 +1049,7 @@ function Invoke-Build([string]$OverridePreset = "") {
         "- **Yasa 10 (Guvenlik & Sifir-Sir):** API anahtari, token, parola ve ozel IP/Tailscale IP asla koda/Git'e yazilmaz. ${bt}.env${bt} ve ${bt}.env.*${bt} dosyalarini okuma veya yazdirma. Yuksek etkili islemler (${bt}etc/gates.toml${bt}) icin kullanici onayi al.",
         "- **Yasa 20 (Dogruluk & Radar):** Surum/API/benchmark uydurma; once ${bt}context7${bt}/${bt}fetch${bt}/resmi dokuman dogrula. ${bt}usr/share/radar/2026-SOTA-MATRISI.md${bt} icinde Hold olan araci secme. Sayisal hesabi betikle yap.",
         "- **Yasa 25 (5-Eksenli Derinlik & Zorunlu Gorsel Onay):** Dayaniklilik/kenar durumlari, guvenlik, performans butcesi, gorsel zanaat ve bagimsiz dogrulamayi varsayilan tamamla. UI/TUI/gorsel islerde once ${bt}linix-31-client-ui-craft${bt} ve ${bt}linix-64-creative-visual-design${bt} oku; koddan once kullaniciya etkilesimli gorsel onizleme sun; teslimden once gercek render/PNG uzerinden 10 maddeli Anti-AI-Slop denetimi yap.",
-        "- **Yasa 30 (Kalite, TDD & [P0] Kapisi):** Cok modullu iste once sozlesme kilitle. Red->Green TDD uygula; testi silip gevsetme (*reward hacking*) yasak. Calistirilmayan adima 'gecti' deme. Yalnizca ${bt}dosya:satir${bt} kanitli [P0] bulgusu isi durdurur.",
+        "- **Yasa 30 (Kalite, TDD, Minimal Kod & [P0]):** Once sozlesme kilitle. Red->Green TDD uygula; test hilesi yasak. Ucler Kurali, sadece sinirda dogrulama, teslim oncesi Diff-Trim budama ve once acik kaynak (Build vs. Reuse) zorunlu. Yalnizca ${bt}dosya:satir${bt} kanitli [P0] durdurur.",
         "- **Yasa 35 (Canli /proc Telemetri):** Tarih/saat/cihaz/RAM/disk bilgisini ezberden degil ${bt}linix telemetry${bt} veya ${bt}var/run/telemetry.local.json${bt} ciktisindan oku.",
         "- **Yasa 40 (4-Katmanli Bellek):** Durum: ${bt}var/state/WORLD_STATE.md${bt} | Tercihler: ${bt}var/memory/preferences.md${bt} | Dersler: ${bt}var/memory/lessons.md${bt} (${bt}linix learn${bt}) | Deneyler: ${bt}var/memory/experiments.md${bt}.",
         "- **Yasa 45 (Model, Efor, Kota & Swarm):** Goreve gore ${bt}linix_os${bt} MCP (${bt}linix_recommend_model${bt}, ${bt}linix_quota_status${bt}) ile 5 kademeli efor (${bt}minimal|low|medium|high|xhigh${bt}) sec. Kisisel sinir modelleri (${bt}neon/carbon/helium/hydrogen${bt}) otomasyonda kullanma. Paralel islerde dosya siniri veya ${bt}git worktree${bt} izolasyonu zorunlu.",
@@ -1076,7 +1077,7 @@ function Invoke-Build([string]$OverridePreset = "") {
         "- Yasa 10: Sifir sir; .env* okuma/yazdirma; ozel IP yazma; gates.toml icin onay al.",
         "- Yasa 20: Surum/API uydurma; context7/fetch ile dogrula; Hold araclari secme.",
         "- Yasa 25: 5-eksenli derinlik; gorsel/UI islerinde CR-64 + SW-31 oku, koddan once onizleme sun, PNG render denetimi yap.",
-        "- Yasa 30: Sozlesme kilitle, Red->Green TDD, test hilesi yasak, yalnizca kanitli [P0] durdurur.",
+        "- Yasa 30: Sozlesme kilitle, Red->Green TDD, test hilesi yasak, Ucler Kurali + Diff-Trim + Build-vs-Reuse, yalnizca kanitli [P0] durdurur.",
         "- Yasa 35: Canli saat/cihaz/RAM icin linix telemetry kullan.",
         "- Yasa 40: Hafiza dosyalari var/state/WORLD_STATE.md ve var/memory/ altinda.",
         "- Yasa 45: Model/efor/kota icin linix_os MCP kullan; neon/carbon/helium/hydrogen otomasyonda koru.",
@@ -1148,21 +1149,29 @@ function Invoke-Build([string]$OverridePreset = "") {
 
     $rooModes = New-Object System.Collections.Generic.List[object]
 
+    # 1. Tum etkin modullerin becerilerini (SKILL.md - Progressive Disclosure) derle
     foreach ($m in $eff.Modules) {
         $mDir = Join-Path $RepoRoot "modules\$m"
-        $mt = Read-LinixToml (Join-Path $mDir "module.toml")
-        $agRaw = Read-Utf8 (Join-Path $mDir "AGENT.md")
         $skRaw = Read-Utf8 (Join-Path $mDir "SKILL.md")
-        $fm = Split-MarkdownFrontmatter $agRaw
+        $skillName = "linix-$m"
+        Write-Utf8Lf (Join-Path $agDir "skills\$skillName\SKILL.md") $skRaw
+        Write-Utf8Lf (Join-Path $clDir "skills\$skillName\SKILL.md") $skRaw
+        Write-Utf8Lf (Join-Path $cxDir "skills\$skillName\SKILL.md") $skRaw
+    }
 
-        $agentName = "linix-$m"
+    # 2. 5 Keskin Cekirdek Alt-Ajan (etc/agents/*.md -> dusuk onyukleme tokeni + kor denetci)
+    $coreAgentFiles = @(Get-ChildItem (Join-Path $RepoRoot "etc\agents") -Filter "*.md" -ErrorAction SilentlyContinue | Sort-Object Name)
+    foreach ($af in $coreAgentFiles) {
+        $agRaw = Read-Utf8 $af.FullName
+        $fm = Split-MarkdownFrontmatter $agRaw
+        $agentName = if (-not [string]::IsNullOrWhiteSpace([string]$fm.Meta["name"])) { [string]$fm.Meta["name"] } else { "linix-" + $af.BaseName }
         $desc = [string]$fm.Meta["description"]
         $descEsc = $desc -replace '\\', '\\' -replace '"', '\"'
-        $tier = [string]$mt["module"]["tier"]
-        $effort = [string]$modelsCfg["tiers.$tier"]["default_effort"]
+        $tier = if (-not [string]::IsNullOrWhiteSpace([string]$fm.Meta["tier"])) { [string]$fm.Meta["tier"] } else { "workhorse" }
+        $effort = if (-not [string]::IsNullOrWhiteSpace([string]$fm.Meta["effort"])) { [string]$fm.Meta["effort"] } else { [string]$modelsCfg["tiers.$tier"]["default_effort"] }
         if ([string]::IsNullOrWhiteSpace($effort)) { $effort = "medium" }
-        $maxTurns = [int]$mt["module"]["max_turns"]
-        $readOnly = [bool]$mt["module"]["read_only"]
+        $maxTurns = if (-not [string]::IsNullOrWhiteSpace([string]$fm.Meta["max_turns"])) { [int]$fm.Meta["max_turns"] } else { 25 }
+        $readOnly = ([string]$fm.Meta["read_only"]).ToLowerInvariant() -eq "true"
         $claudeModel = [string]$modelsCfg["tiers.$tier"]["claude_mapping"]
         if ([string]::IsNullOrWhiteSpace($claudeModel)) { $claudeModel = "sonnet" }
         $ocModel = [string]$modelsCfg["tiers.$tier"]["opencode_mapping"]
@@ -1170,7 +1179,6 @@ function Invoke-Build([string]$OverridePreset = "") {
         $agTools = if ($readOnly) { "[read_file, search_web]" } else { "[read_file, edit_file, write_file, run_command, manage_task, search_web]" }
         $agHeader = "---`nname: $agentName`ndescription: `"$descEsc`"`nsubagent: true`nmainAgent: false`ntools: $agTools`n---`n<!-- $Marker | tier=$tier | recommended_effort=$effort -->`n`n"
         Write-Utf8Lf (Join-Path $agDir "plugin\agents\$agentName.md") ($agHeader + $fm.Body)
-        Write-Utf8Lf (Join-Path $agDir "skills\$agentName\SKILL.md") $skRaw
 
         $clHeader = "---`nname: $agentName`ndescription: `"$descEsc`"`nmodel: $claudeModel`nmaxTurns: $maxTurns`n"
         if ($readOnly) {
@@ -1178,9 +1186,6 @@ function Invoke-Build([string]$OverridePreset = "") {
         }
         $clHeader += "---`n<!-- $Marker | tier=$tier | recommended_effort=$effort -->`n`n"
         Write-Utf8Lf (Join-Path $clDir "agents\$agentName.md") ($clHeader + $fm.Body)
-        Write-Utf8Lf (Join-Path $clDir "skills\$agentName\SKILL.md") $skRaw
-
-        Write-Utf8Lf (Join-Path $cxDir "skills\$agentName\SKILL.md") $skRaw
 
         $ocHeader = "---`ndescription: `"$descEsc`"`nmode: subagent`n"
         if (-not [string]::IsNullOrWhiteSpace($ocModel)) {
@@ -1200,7 +1205,7 @@ function Invoke-Build([string]$OverridePreset = "") {
         $rooGroups = if ($readOnly) { @("read", "browser", "mcp") } else { @("read", "edit", "command", "browser", "mcp") }
         $rooModes.Add([ordered]@{
             slug           = $agentName
-            name           = ("Linix " + [string]$mt["module"]["code"] + " (" + $tier + "#" + $effort + ")")
+            name           = ("Linix " + $af.BaseName.ToUpperInvariant() + " (" + $tier + "#" + $effort + ")")
             roleDefinition = $desc
             groups         = $rooGroups
         })
@@ -1387,7 +1392,8 @@ function Project-GlobalHarnesses([string]$GenId, [switch]$PreviewOnly, [string]$
     foreach ($legacyDir in @(
         (Join-Path $effHome ".claude\agents"),
         (Join-Path $effHome ".config\opencode\agent"),
-        (Join-Path $effHome ".config\opencode\agents")
+        (Join-Path $effHome ".config\opencode\agents"),
+        (Join-Path $effHome ".gemini\config\plugins\linix-computer\agents")
     )) {
         if (Test-Path $legacyDir) {
             Get-ChildItem $legacyDir -Filter "*.md" -ErrorAction SilentlyContinue | ForEach-Object {

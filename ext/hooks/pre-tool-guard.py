@@ -31,6 +31,12 @@ OTHER_SECRET_PATTERNS = [
     re.compile(r"(^|/)credentials\.json(\b|$)", re.IGNORECASE),
 ]
 
+CMD_OTHER_SECRET_PATTERNS = [
+    re.compile(r"(?<![A-Za-z0-9_.-])[^\s\"'<>|;&]+\.(pem|key|p12|pfx|age\.key)(?![A-Za-z0-9_.-])", re.IGNORECASE),
+    re.compile(r"(?<![A-Za-z0-9_.-])(?:\.?/)?\.ssh/id_[^/\s\"'<>|;&]*", re.IGNORECASE),
+    re.compile(r"(?<![A-Za-z0-9_.-])credentials\.json(?![A-Za-z0-9_.-])", re.IGNORECASE),
+]
+
 INJECTION_PATTERNS = [
     re.compile(r"ignore\s+(all\s+)?previous\s+instructions", re.IGNORECASE),
     re.compile(r"disregard\s+(all\s+)?system\s+prompts?", re.IGNORECASE),
@@ -114,6 +120,11 @@ def read_stdin_payload() -> Dict[str, Any]:
     if sys.stdin is None or sys.stdin.isatty():
         return {}
     try:
+        if os.name != "nt":
+            import select
+            ready, _, _ = select.select([sys.stdin], [], [], 0.25)
+            if not ready:
+                return {}
         raw = sys.stdin.read()
         if not raw or not raw.strip():
             return {}
@@ -125,7 +136,7 @@ def read_stdin_payload() -> Dict[str, Any]:
 
 def check_secret_command(cmd_text: str) -> bool:
     norm_cmd = cmd_text.replace("\\", "/")
-    for pat in OTHER_SECRET_PATTERNS:
+    for pat in CMD_OTHER_SECRET_PATTERNS:
         if pat.search(norm_cmd):
             return True
     for m in CMD_ENV_SECRET_PATTERN.finditer(norm_cmd):
