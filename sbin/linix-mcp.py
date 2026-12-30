@@ -231,18 +231,20 @@ def tool_quota_status(args: Dict[str, Any]) -> Dict[str, Any]:
                                 continue
                             try:
                                 obj = json.loads(ln)
+                                if not isinstance(obj, dict):
+                                    continue
+                                payload_obj = obj.get("payload") if isinstance(obj.get("payload"), dict) else {}
+                                info_obj = payload_obj.get("info") if isinstance(payload_obj.get("info"), dict) else {}
+                                tu = info_obj.get("last_token_usage") or obj.get("usage")
+                                if isinstance(tu, dict):
+                                    ts = parse_iso_epoch(obj.get("timestamp")) or jf_mtime
+                                    add_to_buckets(
+                                        usage["codex"], ts, now_s,
+                                        tu.get("input_tokens", 0), tu.get("output_tokens", 0),
+                                        tu.get("cached_input_tokens", 0), tu.get("reasoning_output_tokens", 0)
+                                    )
                             except Exception:
                                 continue
-                            if not isinstance(obj, dict):
-                                continue
-                            tu = (obj.get("payload") or {}).get("info", {}).get("last_token_usage") or obj.get("usage")
-                            if isinstance(tu, dict):
-                                ts = parse_iso_epoch(obj.get("timestamp")) or jf_mtime
-                                add_to_buckets(
-                                    usage["codex"], ts, now_s,
-                                    tu.get("input_tokens", 0), tu.get("output_tokens", 0),
-                                    tu.get("cached_input_tokens", 0), tu.get("reasoning_output_tokens", 0)
-                                )
                 except Exception:
                     continue
 
@@ -478,13 +480,15 @@ def tool_code_map(args: Dict[str, Any]) -> Dict[str, Any]:
         files = [target]
     else:
         files = []
-        for p in sorted(target.rglob("*")):
-            if not p.is_file() or p.suffix.lower() not in CODE_EXTS:
-                continue
-            rel_parts = p.relative_to(target).parts[:-1]
-            if any(part in SKIP_DIR_NAMES for part in rel_parts):
-                continue
-            files.append(p)
+        for dirpath, dirnames, filenames in os.walk(str(target)):
+            dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIR_NAMES)
+            for fname in sorted(filenames):
+                fp = pathlib.Path(dirpath) / fname
+                if fp.suffix.lower() not in CODE_EXTS:
+                    continue
+                files.append(fp)
+                if len(files) >= max_files:
+                    break
             if len(files) >= max_files:
                 break
 
@@ -581,7 +585,7 @@ TOOLS_SPEC = [
         "description": "Bağlı bir projenin (/projects/<kategori>/<id>/) modüler ekip rollerini, owned_paths dosya sahipliği sınırlarını ve doğrulama kapılarını döndürür.",
         "inputSchema": {
             "type": "object",
-            "properties": {"project_id": {"type": "string", "description": "Proje kimliği (ör. ornek-proje, web-app, motor-cekirdek)"}},
+            "properties": {"project_id": {"type": "string", "description": "Proje kimliği (ör. ornek-proje)"}},
             "required": ["project_id"],
         },
     },
@@ -627,11 +631,12 @@ def handle_rpc(msg: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     params = msg.get("params") if isinstance(msg.get("params"), dict) else {}
 
     if method == "initialize":
+        proto_ver = str(params.get("protocolVersion") or "2025-03-26")
         return {
             "jsonrpc": "2.0",
             "id": req_id,
             "result": {
-                "protocolVersion": "2025-03-26",
+                "protocolVersion": proto_ver,
                 "capabilities": {"tools": {}},
                 "serverInfo": {"name": "linix-os-mcp", "version": "3.1.0"},
             },
@@ -676,18 +681,24 @@ def serve_stdio() -> int:
         if not stripped:
             continue
         use_headers = False
-        if stripped.lower().startswith(b"content-length:"):
+        if b":" in first and not stripped.startswith(b"{"):
+            headers: Dict[str, str] = {}
+            line_b = first
+            while line_b and line_b not in (b"\r\n", b"\n"):
+                if b":" in line_b:
+                    hk, hv = line_b.split(b":", 1)
+                    headers[hk.strip().decode("latin-1").lower()] = hv.strip().decode("latin-1")
+                line_b = stdin_b.readline()
+            cl_raw = headers.get("content-length")
+            if not cl_raw:
+                continue
             use_headers = True
             try:
-                length = int(stripped.split(b":", 1)[1].strip())
+                length = int(cl_raw)
             except ValueError:
                 continue
             if length <= 0 or length > 16 * 1024 * 1024:
                 continue
-            while True:
-                hdr = stdin_b.readline()
-                if not hdr or hdr in (b"\r\n", b"\n"):
-                    break
             body = stdin_b.read(length)
         else:
             body = stripped

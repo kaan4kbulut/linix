@@ -10,6 +10,9 @@ live_rel_path = "../ornek-proje"
 git_url = ""
 preset = "growth"
 preserve_custom_ai_files = true
+primary_language = "rust"
+secondary_languages = []
+language_boundaries = []
 detected_stack = ["rust", "sqlite"]
 
 modules = [

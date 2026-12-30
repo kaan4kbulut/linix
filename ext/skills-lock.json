@@ -3,7 +3,7 @@
   "skill_count": 27,
   "skills": {
     "linix-00-core-orchestrator": {
-      "sha256": "ae43ab66d605713c05fd12ebbc3ece0b98bc189f842b4a2550e50ed134bc66a1",
+      "sha256": "7afb80b8fb89bf34ec2b3901e86569952fa61f0fd9a94d7ec233603b7bcbb4a2",
       "path": "modules/00-core-orchestrator/SKILL.md",
       "source": "builtin"
     },

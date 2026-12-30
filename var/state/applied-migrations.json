@@ -1,6 +1,6 @@
 {
     "schema_version":  "3.1",
-    "updated_at":  "2026-12-30T14:40:25Z",
+    "updated_at":  "2026-12-30T17:40:46Z",
     "applied":  [
                     "0001-v3-cockpit-models-swarm",
                     "0002-v3-1-fhs-27modules-project-factory"

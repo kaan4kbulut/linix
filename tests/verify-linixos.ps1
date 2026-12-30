@@ -278,7 +278,15 @@ $harnessDirs15 = @(Get-ChildItem (Join-Path $gen1Dir "harnesses") -Directory)
 Assert-True ($claudeAgents27.Count -eq 27 -and $agSkills27.Count -eq 27 -and $harnessDirs15.Count -eq 15) ("15 ajan/IDE surucusunun tamamina 27 uzman ve 27 beceri eksiksiz derlendi (Bulunan uzman: " + $claudeAgents27.Count + ")")
 
 $compiledGemini = [System.IO.File]::ReadAllText((Join-Path $gen1Dir "harnesses\antigravity\GEMINI.md"), [System.Text.Encoding]::UTF8)
-Assert-True ($compiledGemini -notmatch 'System\.Collections\.Hashtable' -and $compiledGemini -match 'AI-63' -and $compiledGemini -match 'Çekirdek Yasası 02' -and $compiledGemini -match 'Topaklama') "Derlenen GEMINI.md icinde 10 yasa (Yasa 02 Derin Anlama dahil) ve 27 modul ozeti sifir hatayla uretildi"
+$compiledGeminiBytes = [System.Text.Encoding]::UTF8.GetByteCount($compiledGemini)
+$compiledWsText = [System.IO.File]::ReadAllText((Join-Path $gen1Dir "harnesses\windsurf\.windsurfrules"), [System.Text.Encoding]::UTF8)
+Assert-True ($compiledGemini -notmatch 'System\.Collections\.Hashtable' -and $compiledGemini -match 'Yasa 02' -and $compiledGemini -match 'Topaklama' -and $compiledGemini -match '63-ai-evals-obs-guardrails' -and $compiledGeminiBytes -le 12288 -and $compiledWsText.Length -le 6000) ("Derlenen L0 GEMINI.md (" + $compiledGeminiBytes + " bayt <= 12 KB) ve Windsurf (" + $compiledWsText.Length + " kar <= 6 KB) sifir kirpilmayla 10 yasa + 27 modul iceriyor")
+
+$gcliMcp = (Get-Content (Join-Path $gen1Dir "harnesses\gemini-cli\settings.json") -Raw) | ConvertFrom-Json
+$wsMcp = (Get-Content (Join-Path $gen1Dir "harnesses\windsurf\mcp_config.json") -Raw) | ConvertFrom-Json
+$copAgentsCount = @(Get-ChildItem (Join-Path $gen1Dir "harnesses\github-copilot\agents") -Filter "linix-*.agent.md" -ErrorAction SilentlyContinue).Count
+$rooModesObj = (Get-Content (Join-Path $gen1Dir "harnesses\roo-code\.roomodes") -Raw) | ConvertFrom-Json
+Assert-True ($null -ne $gcliMcp.mcpServers.context7.httpUrl -and $null -ne $wsMcp.mcpServers.context7.serverUrl -and $copAgentsCount -eq 27 -and @($rooModesObj.customModes).Count -eq 27) "Hedefe ozel semalar dogrulandi: Gemini CLI httpUrl, Windsurf serverUrl, 27 Copilot ajani ve 27 Roo modu"
 
 $compiledClaudeMcp = (Get-Content (Join-Path $gen1Dir "harnesses\claude\mcpServers.json") -Raw) | ConvertFrom-Json
 Assert-True ($null -ne $compiledClaudeMcp.mcpServers.linix_os -and $null -ne $compiledClaudeMcp.mcpServers.context7 -and $null -ne $compiledClaudeMcp.mcpServers.fetch -and $null -ne $compiledClaudeMcp.mcpServers.exa -and $null -ne $compiledClaudeMcp.mcpServers.arxiv) "5 cekirdek MCP kanali (linix_os + context7, fetch, exa, arxiv) eksiksiz derlendi"
@@ -492,7 +500,7 @@ if (-not [string]::IsNullOrWhiteSpace($pyExe)) {
         $env:PYTHONUTF8 = $prevPyUtf8
         $ErrorActionPreference = $prevEap
     }
-    Assert-True ($evalCode -eq 0 -and $evalOut -match "12 GECTI \| 0 BASARISIZ") ("run-guardrail-evals.py 12/12 guvenlik, traversal, MCP, WAL kilitli SQLite, RepoMap ve Promptfoo testini gecti")
+    Assert-True ($evalCode -eq 0 -and $evalOut -match "14 GECTI \| 0 BASARISIZ") ("run-guardrail-evals.py 14/14 guvenlik, stdin-JSON, traversal, MCP, WAL SQLite, node_modules budama ve Info:null testini gecti")
 }
 
 if ($null -ne (Get-Command "gitleaks" -ErrorAction SilentlyContinue)) {
