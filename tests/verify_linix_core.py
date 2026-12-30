@@ -63,7 +63,9 @@ def main() -> int:
             if os.name != "nt":
                 cmd = [str(clone_dir / "linix")] + args_list
             else:
-                cmd = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(clone_dir / "sbin" / "linixctl.ps1")] + args_list
+                fmap = {"--dry-run": "-DryRun", "--preset": "-Preset", "--global": "-Global", "--home-root": "-HomeRoot", "--target-dir": "-TargetDir", "--task": "-Task"}
+                ps_args = [fmap.get(a, a) for a in args_list]
+                cmd = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(clone_dir / "sbin" / "linixctl.ps1")] + ps_args
             return subprocess.run(cmd, cwd=str(clone_dir), capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=120)
 
         # 2. P0-2: Gitleaks PATH'te yokken check kesin fail-closed (exit != 0) vermeli

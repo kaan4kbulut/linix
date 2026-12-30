@@ -297,13 +297,14 @@ function Split-MarkdownFrontmatter([string]$Text) {
 
 function Get-LockableRelativeFiles {
     $rels = New-Object System.Collections.Generic.List[string]
-    $rels.Add("system.toml")
-    if (Test-Path (Join-Path $RepoRoot "mise.toml")) { $rels.Add("mise.toml") }
-    foreach ($sub in @("boot", "kernel", "etc", "ext", "harnesses", "modules", "pkg", "projects", "repos", "workflows")) {
+    foreach ($rf in @("system.toml", "mise.toml", "linix", "linix.cmd")) {
+        if (Test-Path (Join-Path $RepoRoot $rf)) { $rels.Add($rf) }
+    }
+    foreach ($sub in @("boot", "kernel", "etc", "ext", "harnesses", "modules", "pkg", "projects", "repos", "workflows", "sbin", "tests", ".github")) {
         $base = Join-Path $RepoRoot $sub
         if (Test-Path $base) {
             Get-ChildItem -Path $base -Recurse -File | Where-Object {
-                $_.Name -notlike "*.local.toml" -and $_.Name -notlike "*.tmp"
+                $_.FullName -notmatch "__pycache__" -and $_.Name -notlike "*.local.toml" -and $_.Name -notlike "*.tmp" -and $_.Name -notlike "*.pyc"
             } | ForEach-Object {
                 $rel = $_.FullName.Substring($RepoRoot.Length + 1) -replace '\\', '/'
                 $rels.Add($rel)
@@ -2779,16 +2780,16 @@ function Invoke-Project([string]$SubCmd = "list", [string]$PArg1 = "", [string]$
             }
         }
         Write-Utf8Lf (Join-Path $aiDir "hooks.json") ($hooksObj | ConvertTo-Json -Depth 10)
-    $clProjDir = Join-Path $targetRoot ".claude"
-    New-Item -ItemType Directory -Force -Path $clProjDir | Out-Null
-    $clSetObj = [ordered]@{
-        hooks = [ordered]@{
-            PreToolUse = @([ordered]@{ matcher = "Edit|Write|MultiEdit|Bash|PowerShell|Grep|Glob|mcp__.*"; hooks = @([ordered]@{ type = "command"; command = ("python3 " + $guardPosix + " --lock " + $lockPosix); onFailure = "block" }) })
-            PostToolUse = @([ordered]@{ matcher = "Edit|Write|MultiEdit"; hooks = @([ordered]@{ type = "command"; command = ("python3 " + $sensPosix + " --lock " + $lockPosix) }) })
+        $clProjDir = Join-Path (Split-Path -Parent $aiDir) ".claude"
+        New-Item -ItemType Directory -Force -Path $clProjDir | Out-Null
+        $clSetObj = [ordered]@{
+            hooks = [ordered]@{
+                PreToolUse = @([ordered]@{ matcher = "Write|Edit|MultiEdit|Bash|PowerShell|Grep|Glob|Read|mcp__.*"; hooks = @([ordered]@{ type = "command"; command = "`"$pyNorm`" `"$preGuard`" --lock `"$lockNorm`""; onFailure = "block" }) })
+                PostToolUse = @([ordered]@{ matcher = "Write|Edit|MultiEdit"; hooks = @([ordered]@{ type = "command"; command = "`"$pyNorm`" `"$postSens`" --lock `"$lockNorm`"" }) })
+            }
+            permissions = [ordered]@{ deny = @("Read(.env*)", "Edit(.env*)", "Read(**/*.pem)", "Read(**/*.key)", "Read(**/.ssh/id_*)", "Read(**/credentials.json)", "Read(**/.credentials.json)") }
         }
-        permissions = [ordered]@{ deny = @("Read(.env*)", "Edit(.env*)", "Read(**/*.pem)", "Read(**/*.key)", "Read(**/.ssh/id_*)", "Read(**/credentials.json)", "Read(**/.credentials.json)") }
-    }
-    Write-Utf8Lf (Join-Path $clProjDir "settings.json") ($clSetObj | ConvertTo-Json -Depth 10)
+        Write-Utf8Lf (Join-Path $clProjDir "settings.json") ($clSetObj | ConvertTo-Json -Depth 10)
 
         $autoToml = @(
             "# $Marker",

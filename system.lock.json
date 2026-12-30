@@ -1,7 +1,7 @@
 {
   "schema_version": "3.1",
   "system_name": "linix-computer",
-  "generation": "gen-0018",
+  "generation": "gen-0019",
   "active_preset": "hyperscale",
   "enabled_modules": [
     "00-core-orchestrator",
@@ -225,7 +225,7 @@
     "projects/systems/README.md": "23b6158a20ad193e8cef3182af4bb44611a3d12eb599be0733d3dca93d87cceb",
     "repos/catalog.toml": "fe028c8ec6e15b5a6e16c38bf9d94c7c7966fea377faed263a3da678505689a2",
     "sbin/linix-mcp.py": "06d233e7859e1fa7f9323fb21d1330430f845622c10d52f39a9fb3be1aa672a5",
-    "sbin/linixctl.ps1": "d7a727489613a96624cfe40b26920eaaf384f0ea37cd400841decb3a5c7ead21",
+    "sbin/linixctl.ps1": "82d17a11f4d7a05e3cc5c1517f79bbaca24051be9cc8eb11131be0a478875212",
     "sbin/linixctl.sh": "33f4f05b2465c403ac0b8da205b1b7fadf70f714b63c654f5b1733edd0cbfa9e",
     "sbin/migrations/0001-v3-cockpit-models-swarm.md": "6071ecdc6b623441ef31fe39a38573cd7c28ae24293764e01f253778dcf9b375",
     "sbin/migrations/0002-v3-1-fhs-27modules-project-factory.md": "96a25b18eb20db46ad4ba6dc45847f42ee06102b6edd35f096c20d600f543ac1",
@@ -233,7 +233,7 @@
     "tests/evals/promptfooconfig.yaml": "13a69d52874f3d487af7c4b360af914f33c540446149eea1e9def32d53f2dd24",
     "tests/evals/run-guardrail-evals.py": "4aad7dabea678b2172ab5a71b98ee36970c4340aa60132606f4414d2db6ee508",
     "tests/verify-linixos.ps1": "0ac903d457f5722d2064024986413dd3f33763bb568fddb307b82009450d5a29",
-    "tests/verify_linix_core.py": "4773f86d2784133f6481a00736310fd8ef68d70b6fe4da27553960f7ac60b567",
+    "tests/verify_linix_core.py": "5e2f1cf833f539cb11ec6e27975a5b985b3d55d9f4d1133874f9444602fb73ee",
     "workflows/autonomous-daemon-loop.md": "8a4d87fb4f88756769f74e6e9c728821d958d21773f97a98223e04a47b7d7f2b",
     "workflows/autonomous-rd-and-self-evolution.md": "930271ef8180e2e3c67fe2c7574a9b6473628e1b031793dac10d025474572025",
     "workflows/creative-multimodal-pipeline.md": "aeec3740e42196cb5bf5c1719d955c9b2c6ca2c4d393eaccb1e8a5c4eb067c2b",
