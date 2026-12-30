@@ -1,0 +1,27 @@
+[module]
+id = "21-sys-platform-native"
+code = "SYS-21"
+title = "Yerel Sistem Programlama ve Çapraz Platform Kabuğu"
+tier = "workhorse"
+read_only = false
+max_turns = 30
+summary = "Rust 2024, modern C/C++ ve Zig ile Linux ve Windows 11 yerel sistem servisleri, güvenli unsafe izolasyonu, kum havuzu, sıfır-kopya IPC ve profilleme modülü."
+
+[dependencies]
+modules = ["00-core-orchestrator", "01-research-radar"]
+mcp = ["context7", "fetch"]
+toolchains = ["core_base", "os_and_systems"]
+
+[gates]
+verification_commands = [
+  "cargo fmt --all -- --check",
+  "cargo clippy --workspace --all-targets -- -D warnings",
+  "cargo nextest run --workspace",
+  "cargo deny check",
+]
+required_artifacts = [
+  "Çapraz platform IPC ve yetki sınırı sözleşmesi",
+  "Güvenli unsafe kapsülleme ve SAFETY kanıt denetimi",
+  "Birim-entegrasyon testi ve tedarik zinciri denetim çıktısı",
+  "Hyperfine ve Tracy-perf gecikme-bellek profil raporu",
+]

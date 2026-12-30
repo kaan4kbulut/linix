@@ -1,0 +1,26 @@
+[module]
+id = "30-dist-software-data"
+code = "SW-30"
+title = "Yüksek Ölçekli Dağıtık Yazılım ve Veri Mimarisi"
+tier = "workhorse"
+read_only = false
+max_turns = 30
+summary = "Modüler monolitten küresel dağıtık sistemlere, local-first CRDT ve iroh senkronizasyonuna, yüksek hacimli veri katmanına, TLA+ modellemeye ve deterministik simülasyon testine uzanan yazılım mimarisi modülü."
+
+[dependencies]
+modules = ["00-core-orchestrator", "01-research-radar"]
+mcp = ["context7", "fetch"]
+toolchains = ["core_base", "software_data_ui"]
+
+[gates]
+verification_commands = [
+  "cargo test --workspace",
+  "buf lint",
+  "sqlx migrate info",
+]
+required_artifacts = [
+  "OpenAPI 3.1 veya Protobuf API sözleşme paketi",
+  "İleri ve geri alınabilir şema migrasyon betikleri",
+  "TLA+ durum uzayı modeli veya DST tohum doğrulama raporu",
+  "Geri-basınç ve p99 gecikme yük testi çıktısı",
+]

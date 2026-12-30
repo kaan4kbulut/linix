@@ -1,0 +1,26 @@
+[module]
+id = "81-science-math-analytics"
+code = "SCI-81"
+title = "Bilimsel Hesaplama, Matematik, Veri Bilimi ve CBS"
+tier = "workhorse"
+read_only = false
+max_turns = 25
+summary = "Sıfır kafadan hesap ilkesiyle SymPy/NumPy/SciPy matematik, OR-Tools ve Z3 optimizasyon, Marimo/DuckDB/Polars veri bilimi, Generative UI görselleştirme, akademik sentez ve PostGIS/GDAL/QGIS CBS modülü."
+
+[dependencies]
+modules = ["00-core-orchestrator", "01-research-radar"]
+mcp = ["context7", "fetch"]
+toolchains = ["core_base", "software_data_ui"]
+
+[gates]
+verification_commands = [
+  "uv run ruff check .",
+  "uv run pytest -q",
+  "uv run marimo check notebooks/",
+]
+required_artifacts = [
+  "Sıfır kafadan hesap doğrulanmış SymPy-NumPy-SciPy ve birim tutarlılık betiği",
+  "OR-Tools veya Z3 kısıt modeli ve optimalite-tatmin kanıt çıktısı",
+  "Git-dostu reaktif Marimo (.py) defteri ve DuckDB-Polars veri boru hattı",
+  "CRS doğrulanmış PostGIS-GDAL mekânsal analiz ve bağımsız Generative UI görselleştirmesi",
+]

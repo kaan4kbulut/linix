@@ -1,0 +1,20 @@
+# Yeni Cihaz Profil Şablonu (NixOS hardware-configuration.nix karşılığı)
+# GÜVENLİK: Bu dosyaya ASLA özel IP, MAC adresi, parola, token veya gizli anahtar yazmayın.
+
+[host]
+id = "template-host"
+role = "interactive_workstation"
+os_family = "linux"
+arch = "x86_64"
+shell = "bash"
+
+[capabilities]
+has_discrete_gpu = false
+gpu_vram_gb = 0
+supports_containers = true
+supports_kvm_qemu = true
+supports_local_llm = false
+thermal_constrained = false
+
+[harnesses]
+installed = ["claude", "codex", "opencode", "antigravity"]

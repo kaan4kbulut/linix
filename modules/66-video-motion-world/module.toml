@@ -1,0 +1,25 @@
+[module]
+id = "66-video-motion-world"
+code = "CR-66"
+title = "Programatik Video, Animasyon, VFX ve Canlı Yayıncılık"
+tier = "workhorse"
+read_only = false
+max_turns = 30
+summary = "Remotion React-tabanlı deterministik video ve kelime-zamanlamalı dinamik altyazı, Manim teknik animasyon, Blender Cycles/EEVEE/VSE bpy VFX kurgusu, gemini-omni-1.2-flash video üretimi, genie-4 24fps etkileşimli dünya simülasyonu, FFmpeg renk/kodek boru hattı ve OBS WebSocket canlı yayın otomasyonu."
+
+[dependencies]
+modules = ["00-core-orchestrator", "64-creative-visual-design", "65-voice-audio-music"]
+mcp = ["context7", "fetch"]
+toolchains = ["core_base", "software_data_ui", "mcad_fea"]
+
+[gates]
+verification_commands = [
+  "ffmpeg -v error -f lavfi -i testsrc=duration=1:size=1280x720:rate=30 -pix_fmt yuv420p -f null -",
+  "blender --version",
+]
+required_artifacts = [
+  "Kare-deterministik Remotion ve Manim sahne kaynak kodu ile kelime-zamanlamalı altyazı katmanı",
+  "Başsız Blender bpy kamera/ışık/VSE betiği veya gemini-omni-1.2-flash / genie-4 oturum iş akışı",
+  "BT.709 renk uzayı, CFR kare hızı ve EBU R128 ses uyumlu FFmpeg master video çıktısı",
+  "OBS WebSocket v5 sahne geçişi, acil durum yedek sahnesi ve yayın telemetri sözleşmesi",
+]

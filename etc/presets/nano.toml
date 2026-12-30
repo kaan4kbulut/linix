@@ -1,0 +1,22 @@
+# Ölçek Profili: NANO (Hızlı MVP, Kişisel Araç, İkinci Beyin ve Günlük Otomasyon — 9 Çekirdek Modül)
+
+[preset]
+id = "nano"
+title = "Nano Olcek (MVP, Kisisel Arac ve Dijital Yasam)"
+architecture_style = "clean_monolith_local_first"
+max_parallel_agents = 2
+require_formal_spec = false
+require_load_test = false
+
+[modules]
+enabled = [
+  "00-core-orchestrator",
+  "01-research-radar",
+  "21-sys-platform-native",
+  "30-dist-software-data",
+  "31-client-ui-craft",
+  "62-ai-agent-harness-swarm",
+  "67-computer-browser-workspace",
+  "70-sec-verification-redblue",
+  "82-knowledge-publishing-edu",
+]

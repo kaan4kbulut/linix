@@ -1,0 +1,22 @@
+# Cihaz Profili: Windows 11 + Ayrık GPU Ana Mühendislik İstasyonu
+# GÜVENLİK: Özel IP veya sır içermez.
+
+[host]
+id = "workstation-win11"
+role = "primary_interactive_workstation"
+os_family = "windows"
+arch = "x86_64"
+shell = "pwsh"
+
+[capabilities]
+has_discrete_gpu = true
+gpu_vram_gb = 12
+supports_containers = true
+supports_kvm_qemu = true
+supports_local_llm = true
+supports_cad_3d_gui = true
+supports_game_engines = true
+thermal_constrained = false
+
+[harnesses]
+installed = ["antigravity", "claude", "codex", "opencode"]

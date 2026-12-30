@@ -1,0 +1,15 @@
+[entry]
+id = "dynamic-effort-and-ttc-routing"
+title = "Test-Zamanı Hesaplama (TTC) ve 5-Kademeli Dinamik Efor Yönlendirme"
+quadrant = "techniques"
+ring = "Adopt"
+verified_version = "Linix-Effort-v3.0"
+spdx_license = "MIT"
+exit_cost = "Low"
+verified_at = "2026-12-30"
+review_due_date = "2027-06-28"
+rationale = "Basit görevlerde aşırı-düşünme (overthinking) sapmasını ve kota israfını önlerken zorlu mimari/kanıt görevlerine high/xhigh düşünme bütçesi tahsis eder."
+primary_sources = [
+  "https://models.dev/api.json",
+  "https://livebench.ai/",
+]

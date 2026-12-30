@@ -1,0 +1,17 @@
+# ============================================================================
+# Linix-Computer — Kurumsal Teknoloji Radarı Ana Dizini (/usr/share/radar/)
+# ============================================================================
+
+[radar]
+schema_version = "2.1"
+system = "linix-computer"
+max_review_age_days = 180
+last_full_sweep = "2026-12-30"
+quadrants = ["techniques", "platforms", "tools", "languages-and-frameworks"]
+rings = ["Adopt", "Trial", "Assess", "Hold"]
+
+[sources]
+matrix_doc = "usr/share/radar/2026-SOTA-MATRISI.md"
+protocol_doc = "usr/share/radar/RADAR_PROTOKOLU.md"
+discoveries_dir = "usr/share/radar/kesifler"
+experiments_log = "var/memory/experiments.md"

@@ -1,0 +1,24 @@
+[module]
+id = "00-core-orchestrator"
+code = "CORE-00"
+title = "Baş Mimar ve DAG Orkestratörü"
+tier = "frontier"
+read_only = true
+max_turns = 25
+summary = "Sistem mimarisi, ölçek profili seçimi, arayüz sözleşmesi kilitleme, Ajan-Optimize ADR yazımı ve paralel DAG görev orkestrasyonu."
+
+[dependencies]
+modules = ["01-research-radar"]
+mcp = ["context7", "fetch"]
+toolchains = ["core_base"]
+
+[gates]
+verification_commands = [
+  "git worktree list --porcelain",
+  "git diff --check",
+]
+required_artifacts = [
+  "Kilitlenmiş arayüz ve veri sözleşmesi spesifikasyonu",
+  "Ajan-Optimize Mimari Karar Kaydı (ADR)",
+  "Dosya çakışmasız atomik DAG görev planı",
+]

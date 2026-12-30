@@ -1,0 +1,26 @@
+[module]
+id = "12-mcad-fea-robotics"
+code = "HW-12"
+title = "Parametrik 3B CAD, Mekanik FEA ve Robotik"
+tier = "workhorse"
+read_only = false
+max_turns = 30
+summary = "Kod tabanlı parametrik B-Rep/CSG mekanik tasarım, ECAD-MCAD ortak montaj, CalculiX/Gmsh gerçek FEA çözümü ve MuJoCo/ROS2 robotik kinematik doğrulama modülü."
+
+[dependencies]
+modules = ["00-core-orchestrator", "11-hw-embedded-ecad"]
+mcp = ["context7", "fetch", "cad_gemcad"]
+toolchains = ["core_base", "mcad_fea"]
+
+[gates]
+verification_commands = [
+  "pytest tests/mcad -q",
+  "gmsh -3 -check build/mesh.msh",
+  "ccx -i build/structural_job",
+]
+required_artifacts = [
+  "Parametrik STEP AP242 ve 3MF üretim paketi",
+  "ECAD-MCAD montaj ve kesit çakışma raporu",
+  "CalculiX yapısal-termal FEA ve FoS doğrulama çıktısı",
+  "MuJoCo MJCF ve URDF kinematik-aktüatör simülasyon kaydı",
+]

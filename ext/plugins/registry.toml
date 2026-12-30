@@ -1,0 +1,52 @@
+# ============================================================================
+# Linix-Computer — Çoklu-Araç Eklenti (Plugin) Eşleştirme Kataloğu
+# ============================================================================
+
+[plugins.github_integration]
+title = "GitHub Resmi CLI ve Depo Yönetimi"
+required_by_modules = ["00-core-orchestrator", "50-cloud-sre-netops"]
+cli_binary = "gh"
+antigravity_plugin = "github"
+description = "PR, Issue, GitHub Actions CI logları ve gizli sistem yedeği senkronizasyonu"
+
+[plugins.superpowers_workflow]
+title = "Disiplinli Mühendislik Akışı (Tasarım -> Plan -> TDD -> Kanıtlı Doğrulama)"
+required_by_modules = ["00-core-orchestrator", "70-sec-verification-redblue"]
+antigravity_plugin = "superpowers"
+description = "Sözleşme onayı, atomik planlama, TDD ve tamamlama öncesi kanıt zorunluluğu"
+
+[plugins.cad_engineering]
+title = "MCAD / ECAD / CAE Simülasyon Paketi"
+required_by_modules = ["11-hw-embedded-ecad", "12-mcad-fea-robotics"]
+antigravity_plugin = "cad"
+description = "Parametrik 3B tasarım, STEP doğrulama, KiCad DRC/ERC ve Ngspice/CalculiX çözücüleri"
+
+[plugins.chrome_and_computer_use]
+title = "Chrome DevTools, Görsel Eleştiri ve Web Erişilebilirlik Eklentisi"
+required_by_modules = ["31-client-ui-craft", "64-creative-visual-design", "67-computer-browser-workspace"]
+antigravity_plugin = "chrome-devtools-plugin"
+description = "Canlı render inceleme, a11y ağacı, bellek sızıntısı ve LCP performans doğrulaması"
+
+[plugins.gemini_multimodal_live]
+title = "Çok-Modlu Görsel, Canlı Duplex Ses, Video ve Dünya Simülasyonu"
+required_by_modules = ["60-ai-foundation-training-inference", "62-ai-agent-harness-swarm", "64-creative-visual-design", "65-voice-audio-music", "66-video-motion-world"]
+antigravity_plugin = "gemini-api"
+description = "Gemini Live 1/Duplex, TTS/STT, Omni Video ve Genie 4 geliştirme becerileri"
+
+[plugins.google_workspace_suite]
+title = "Dijital Ofis Entegrasyonu (Gmail, Calendar, Drive, Docs, Sheets, Slides)"
+required_by_modules = ["67-computer-browser-workspace", "82-knowledge-publishing-edu"]
+antigravity_plugin = "gdrive"
+description = "Takvim, e-posta, bulut dosya, doküman, tablo ve sunum otomasyonu"
+
+[plugins.unity_and_game_tools]
+title = "Oyun Motoru ve Netcode Geliştirme Eklentileri"
+required_by_modules = ["40-game-engine-netcode"]
+antigravity_plugin = "unity"
+description = "Oyun döngüsü, shader, varlık boru hattı ve çok oyunculu senkronizasyon rehberleri"
+
+[plugins.cloud_and_firebase]
+title = "Bulut Altyapı ve Yönetilen Servis Eklentileri"
+required_by_modules = ["30-dist-software-data", "50-cloud-sre-netops"]
+antigravity_plugin = "google-cloud-developer"
+description = "Güvenli gcloud, IAM, Cloud Run ve bulut mimari doğrulama kuralları"

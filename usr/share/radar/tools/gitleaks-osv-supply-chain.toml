@@ -1,0 +1,15 @@
+[entry]
+id = "gitleaks-osv-supply-chain"
+title = "Gitleaks + OSV-Scanner Sır ve Tedarik Zinciri Kapısı"
+quadrant = "tools"
+ring = "Adopt"
+verified_version = "gitleaks-8.x / osv-scanner-2.x"
+spdx_license = "MIT AND Apache-2.0"
+exit_cost = "Low"
+verified_at = "2026-12-30"
+review_due_date = "2027-06-28"
+rationale = "Senkronizasyon öncesi sıfır-sır garantisi ve açık OSV veritabanı üzerinden sıfır telemetrili geçişli bağımlılık CVE denetimi sağlar."
+primary_sources = [
+  "https://github.com/gitleaks/gitleaks",
+  "https://google.github.io/osv-scanner/",
+]

@@ -1,0 +1,41 @@
+# Linix-Computer — Git Dışlama Kuralları
+# İlke: Kaynak kod (kurallar, 24 modül, paket/repo/otomasyon bildirimleri, radar, proje DNA'ları)
+# ve yaşayan bilişsel hafıza (WORLD_STATE, lessons, preferences, decisions) Git'te izlenir.
+# Sırlar, canlı makine telemetrisi (/var/run) ve derlenmiş geçici nesil ağaçları ASLA Git'e girmez.
+
+# 1. Sırlar ve Ortam Değişkenleri (KESİN YASAK)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.age.key
+secrets/
+*secret*
+!*secret*template*
+!.gitleaks.toml
+
+# 2. Canlı Telemetri (/proc semantiği) ve Derlenmiş Yerel Nesil Çıktıları
+var/run/
+var/generations/gen-*/
+var/generations/current/
+var/generations/active-links.local.json
+var/backups/
+var/worktrees/
+var/cache/
+var/tmp/
+etc/hosts/*.local.toml
+
+# 3. İşletim Sistemi ve Editör Kalıntıları
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
+*~
+.vscode/settings.json
+.idea/
+__pycache__/
+*.py[cod]

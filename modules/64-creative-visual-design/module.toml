@@ -1,0 +1,25 @@
+[module]
+id = "64-creative-visual-design"
+code = "CR-64"
+title = "Görsel Tasarım, Marka, Vektör ve Üretken Görsel Stüdyosu"
+tier = "workhorse"
+read_only = false
+max_turns = 30
+summary = "Marka kimliği, DESIGN.md estetik arketipleri, Figma/Penpot/Canva prototipleme, Inkscape/SVGO temiz vektör üretimi, ComfyUI/Flux yerel ve bulut görsel/PBR doku boru hattı, ImageMagick/oxipng/cwebp/avifenc optimizasyonu ve 10 Maddeli Anti-AI-Slop Görsel Eleştiri Rubriği."
+
+[dependencies]
+modules = ["00-core-orchestrator", "31-client-ui-craft"]
+mcp = ["context7", "fetch", "chrome_devtools"]
+toolchains = ["core_base", "software_data_ui"]
+
+[gates]
+verification_commands = [
+  "npx svgo --folder assets/icons --config svgo.config.mjs",
+  "magick identify assets/dist/*",
+]
+required_artifacts = [
+  "DESIGN.md marka kimliği, OKLCH renk jetonları ve seçili estetik arketip sözleşmesi",
+  "SVGO ve Inkscape ile optimize edilmiş tutarlı vektörel ikon ve illüstrasyon paketi",
+  "Tekrarlanabilir ComfyUI JSON iş akışı, tohum (seed) kaydı ve optimize WebP/AVIF/PBR varlıkları",
+  "Canlı render üzerinde doğrulanmış 10/10 Anti-AI-Slop Görsel Eleştiri denetim raporu",
+]

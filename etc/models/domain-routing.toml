@@ -1,0 +1,46 @@
+# ============================================================================
+# Linix-Computer — 27 Modül Alan Uzmanlığı ve Efor Yönlendirme Karnesi
+# ============================================================================
+# Her modül grubu için en yüksek mühendislik başarısı gösteren model sırası ve eforu.
+
+[domains.architecture_and_research]
+modules = ["00-core-orchestrator", "01-research-radar", "80-product-finops-gov"]
+primary_tier = "frontier"
+default_effort = "high"
+escalation_effort = "xhigh"
+preferred_models = ["anthropic/claude-opus-5-6", "google/gemini-4-carbon", "openai/gpt-6.3-astra"]
+
+[domains.hardware_kernel_and_netcode]
+modules = ["10-hw-silicon-rtl", "20-os-kernel-baremetal", "40-game-engine-netcode", "83-quant-finance-legal"]
+primary_tier = "frontier"
+default_effort = "high"
+escalation_effort = "xhigh"
+preferred_models = ["openai/gpt-6.3-astra", "anthropic/claude-opus-5-6", "google/gemini-4-carbon"]
+
+[domains.systems_embedded_and_cloud]
+modules = ["11-hw-embedded-ecad", "12-mcad-fea-robotics", "13-iot-physical-edge", "21-sys-platform-native", "30-dist-software-data", "50-cloud-sre-netops", "71-re-binary-modding"]
+primary_tier = "workhorse"
+default_effort = "medium"
+escalation_effort = "high"
+preferred_models = ["anthropic/claude-sonnet-5-6", "openai/gpt-6.2-sol", "deepseek/deepseek-v4-pro"]
+
+[domains.ui_design_and_multimodal]
+modules = ["31-client-ui-craft", "32-media-mobile-field", "64-creative-visual-design", "65-voice-audio-music", "66-video-motion-world", "67-computer-browser-workspace"]
+primary_tier = "workhorse"
+default_effort = "medium"
+escalation_effort = "high"
+preferred_models = ["anthropic/claude-sonnet-5-6", "google/gemini-4-neon", "google/gemini-helium", "openai/gpt-6.2-sol"]
+
+[domains.ai_engineering_and_rag]
+modules = ["60-ai-foundation-training-inference", "61-ai-context-rag-memory", "62-ai-agent-harness-swarm", "81-science-math-analytics", "82-knowledge-publishing-edu"]
+primary_tier = "frontier"
+default_effort = "high"
+escalation_effort = "xhigh"
+preferred_models = ["anthropic/claude-opus-5-6", "openai/gpt-6.3-astra", "anthropic/claude-sonnet-5-6"]
+
+[domains.security_and_eval_verifiers]
+modules = ["63-ai-evals-obs-guardrails", "70-sec-verification-redblue"]
+primary_tier = "frontier"
+default_effort = "high"
+escalation_effort = "xhigh"
+preferred_models = ["openai/gpt-6.3-astra", "anthropic/claude-fable-5-2", "anthropic/claude-opus-5-6"]

@@ -1,0 +1,29 @@
+# İnsan Onay Kapıları (HITL), 3 Kademeli Yetki Zarfı ve Zorunlu Kalite Eşikleri
+
+[human_approval_gates]
+require_explicit_confirmation = [
+  "system_package_or_toolchain_install",
+  "global_harness_symlink_activation",
+  "public_github_repo_or_pr_write",
+  "production_infrastructure_deployment",
+  "destructive_database_or_disk_operation",
+  "software_license_change",
+  "paid_external_api_provisioning",
+]
+
+[permission_envelopes]
+modes = ["read_only", "workspace_only", "ask_first"]
+default_project_writer_mode = "workspace_only"
+default_auditor_mode = "read_only"
+forbid_overlapping_writer_paths = true
+
+[quality_gates]
+block_on_severity = ["P0"]
+non_blocking_advisory = ["P1", "P2"]
+require_red_green_verification = true
+require_zero_gitleaks_findings = true
+require_lockfile_integrity = true
+require_skills_lock_integrity = true
+require_anti_sprawl_clean_tree = true
+max_atomic_task_files = 5
+max_atomic_task_net_lines = 350

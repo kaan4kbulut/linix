@@ -1,0 +1,15 @@
+[entry]
+id = "worktree-blackboard-swarm"
+title = "Paylaşımlı Karatahta (Blackboard) + Git Worktree Çok-Ajanlı Swarm Mimarisi"
+quadrant = "techniques"
+ring = "Adopt"
+verified_version = "Git-Worktree-A2A-2026"
+spdx_license = "MIT"
+exit_cost = "Low"
+verified_at = "2026-12-30"
+review_due_date = "2027-06-28"
+rationale = "Paralel kodlayan ajanların aynı çalışma ağacında dosya bozmasını fiziksel olarak imkânsız kılar ve ortak BOARD.md üzerinden eşzamansız koordinasyon sağlar."
+primary_sources = [
+  "https://git-scm.com/docs/git-worktree",
+  "https://github.com/code-yeongyu/oh-my-openagent",
+]

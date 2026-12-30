@@ -1,0 +1,24 @@
+[module]
+id = "61-ai-context-rag-memory"
+code = "AI-61"
+title = "Bağlam Mühendisliği, Hibrit RAG, AST Kod Çizgesi ve Bilişsel Bellek"
+tier = "workhorse"
+read_only = false
+max_turns = 25
+summary = "Önek önbelleği, otomatik bağlam sıkıştırma, sqlite-vec+FTS5 yerel hibrit RAG, AST CodeGraph/RepoMap ve 4 katmanlı bilişsel ajan belleği modülü."
+
+[dependencies]
+modules = ["00-core-orchestrator", "01-research-radar"]
+mcp = ["context7", "fetch", "linix_os"]
+toolchains = ["core_base", "research_intelligence", "software_data_ui"]
+
+[gates]
+verification_commands = [
+  "pytest -q",
+  "ruff check .",
+]
+required_artifacts = [
+  "Önek önbelleği (prefix-cache) ve otomatik bağlam sıkıştırma (compaction) bütçesi",
+  "BM25/FTS5 + yoğun vektör + Cross-Encoder Reranker hibrit geri çağırma doğrulaması",
+  "AST CodeGraph sembol haritası ve zamansal bellek şeması",
+]

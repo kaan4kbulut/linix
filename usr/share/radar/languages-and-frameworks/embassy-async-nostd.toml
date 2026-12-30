@@ -1,0 +1,15 @@
+[entry]
+id = "embassy-async-nostd"
+title = "Embassy Async #![no_std] Gömülü Rust Çerçevesi"
+quadrant = "languages-and-frameworks"
+ring = "Adopt"
+verified_version = "0.7+"
+spdx_license = "MIT OR Apache-2.0"
+exit_cost = "Low"
+verified_at = "2026-12-30"
+review_due_date = "2027-06-28"
+rationale = "Sıfır dinamik heap tahsisli derleme zamanı async görev zamanlayıcısı, DMA/kesme güvenliği ve geniş ARM/RISC-V HAL desteği."
+primary_sources = [
+  "https://embassy.dev/book/",
+  "https://github.com/embassy-rs/embassy",
+]

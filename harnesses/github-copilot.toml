@@ -1,0 +1,8 @@
+[harness]
+id = "github-copilot"
+display_name = "GitHub Copilot & VS Code Agent Mode"
+output_subdir = "harnesses/github-copilot"
+root_rule_filename = "copilot-instructions.md"
+supports_subagents = true
+supports_progressive_skills = false
+supports_mcp = true

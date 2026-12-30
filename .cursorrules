@@ -1,0 +1,5 @@
+# Linix-Computer — IDE Ajan Önyükleme Girişi (.cursorrules)
+İlk adımda AGENTS.md ve boot/INIT.md dosyalarını oku.
+Yanıtlar Türkçe verilir. Tüm çekirdek kuralları kernel/ dizinindedir.
+Aktif yapılandırma system.toml, canlı hafıza var/state/WORLD_STATE.md ve var/memory/lessons.md, teknoloji radarı usr/share/radar/2026-SOTA-MATRISI.md içindedir.
+Tüm modülleri aynı anda yükleme; önce modules/INDEX.md tablosundan ilgili modülü seç.

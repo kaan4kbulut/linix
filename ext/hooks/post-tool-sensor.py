@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+"""Linix-Computer Proje-İçi PostToolUse Deterministik Sensör Hatırlatıcı ve Doğrulayıcı."""
+import argparse
+import json
+import pathlib
+import sys
+
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--lock", default="")
+    ap.add_argument("--target", default="")
+    args = ap.parse_args()
+
+    if args.lock and pathlib.Path(args.lock).exists():
+        lock_data = json.loads(pathlib.Path(args.lock).read_text(encoding="utf-8-sig"))
+        gates = lock_data.get("verification_gates") or []
+        if gates:
+            print(json.dumps({"project": lock_data.get("project_id", ""), "recommended_gates": gates}))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

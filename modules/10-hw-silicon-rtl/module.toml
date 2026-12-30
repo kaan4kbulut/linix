@@ -1,0 +1,25 @@
+[module]
+id = "10-hw-silicon-rtl"
+code = "HW-10"
+title = "Silikon, VLSI ve Bilgisayar Mimarisi"
+tier = "frontier"
+read_only = false
+max_turns = 25
+summary = "ISA tasarımı, SystemVerilog/Chisel RTL geliştirme, SVA formal doğrulama, FPGA prototipleme ve açık PDK ile RTL-to-GDSII silikon akışı."
+
+[dependencies]
+modules = ["00-core-orchestrator", "01-research-radar"]
+mcp = ["context7", "fetch"]
+toolchains = ["core_base", "silicon_rtl"]
+
+[gates]
+verification_commands = [
+  "verilator --lint-only -Wall",
+  "sby -f formal.sby",
+  "yosys -p 'read_verilog -sv rtl/*.sv; synth -check'",
+]
+required_artifacts = [
+  "ISA yazmaç haritası ve çevrim-doğru RTL arayüz sözleşmesi",
+  "Verilator simülasyon ve SymbiYosys formal kanıt raporu",
+  "Sentez, STA zamanlama kapanışı ve DRC/LVS fiziksel doğrulama özeti",
+]

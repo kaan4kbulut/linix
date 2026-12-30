@@ -1,0 +1,8 @@
+[harness]
+id = "goose"
+display_name = "Block Goose Local Autonomous Agent"
+output_subdir = "harnesses/goose"
+root_rule_filename = ".goosehints"
+supports_subagents = true
+supports_progressive_skills = true
+supports_mcp = true

@@ -1,0 +1,26 @@
+[module]
+id = "13-iot-physical-edge"
+code = "HW-13"
+title = "Fiziksel Dünya, Akıllı Ev IoT ve Donanım Laboratuvarı"
+tier = "workhorse"
+read_only = false
+max_turns = 30
+summary = "Yerel-öncelikli akıllı ev otomasyonu (Home Assistant, MQTT ACL, Matter/Thread/Zigbee2MQTT, ESPHome), Frigate kenar NVR, CAN-Bus/Modbus/RS-485 saha protokolleri, Sigrok/SCPI/SDR laboratuvar enstrümantasyonu ve fiziksel bekçi düğümleri."
+
+[dependencies]
+modules = ["00-core-orchestrator", "11-hw-embedded-ecad"]
+mcp = ["context7", "fetch"]
+toolchains = ["core_base", "embedded_ecad"]
+
+[gates]
+verification_commands = [
+  "esphome config edge/nodes/env_watchdog.yaml",
+  "mosquitto -c edge/mqtt/mosquitto.conf -t",
+  "sigrok-cli --version",
+]
+required_artifacts = [
+  "En az yetkili MQTT konu ağacı, mTLS ve ACL güvenlik sözleşmesi",
+  "Doğrulanmış ESPHome, Home Assistant ve Frigate kenar NVR yapılandırma paketi",
+  "CAN-Bus ve Modbus RTU/TCP register haritası ile RS-485 hat sonlandırma şeması",
+  "Sigrok protokol çözümleme izi, SCPI ölçüm betiği ve fiziksel watchdog kaçış testi raporu",
+]

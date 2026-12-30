@@ -1,0 +1,21 @@
+# ============================================================================
+# Linix-Computer — Kişisel Kota Kalkanı, Otomasyon Şelalesi ve Devre Kesici
+# ============================================================================
+
+[protection]
+protected_interactive_models = ["neon", "carbon", "helium", "hydrogen"]
+hourly_automation_session_cap = 12
+default_cooldown_minutes_on_429 = 60
+circuit_breaker_patterns = [
+  "auto-denied",
+  "permissions.allow",
+  "no output produced",
+  "429",
+  "rate_limit",
+  "quota exceeded",
+]
+
+[waterfalls]
+interactive_priority = ["anthropic", "google", "openai", "opencode", "deepseek", "openrouter", "ollama_local"]
+automation_priority = ["openai", "anthropic", "opencode", "deepseek", "ollama_local"]
+routine_maintenance_priority = ["ollama_local", "deepseek", "opencode"]

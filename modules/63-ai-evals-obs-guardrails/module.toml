@@ -1,0 +1,23 @@
+[module]
+id = "63-ai-evals-obs-guardrails"
+code = "AI-63"
+title = "AI Değerlendirme (Evals), LLMOps Gözlemlenebilirlik ve Güvenlik Korkulukları"
+tier = "frontier"
+read_only = true
+max_turns = 25
+summary = "promptfoo birim ve yörünge değerlendirmeleri, OpenTelemetry GenAI izleme, dolaylı istem enjeksiyonu/MCP zehirlenme kalkanı ve skills-lock denetimi."
+
+[dependencies]
+modules = ["00-core-orchestrator", "70-sec-verification-redblue"]
+mcp = ["context7", "fetch", "linix_os"]
+toolchains = ["core_base", "research_intelligence", "software_data_ui"]
+
+[gates]
+verification_commands = [
+  "git diff --check",
+]
+required_artifacts = [
+  "promptfoo birim ve araç-yörüngesi (trajectory) değerlendirme matrisi",
+  "OpenTelemetry gen_ai.* gecikme, token ve maliyet gözlemlenebilirlik şeması",
+  "Dolaylı prompt-injection, MCP araç zehirlenmesi ve skills-lock güvenlik raporu",
+]

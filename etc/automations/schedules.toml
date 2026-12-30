@@ -1,0 +1,37 @@
+# ============================================================================
+# Linix-Computer — Rutin Bakım ve Sağlık Otomasyonları (Kontrolsüz Kod Üretmez!)
+# ============================================================================
+
+[automations.nightly_integrity_and_secret_audit]
+schedule = "0 3 * * *"
+target_hosts = ["server-linux", "workstation-win11"]
+command = "./linix check"
+mode = "routine_read_only"
+description = "Her gece FHS tertip (anti-sprawl), SHA-256 kilit, skills-lock ve gitleaks sır kapısını denetler"
+
+[automations.weekly_live_models_and_benchmarks_sync]
+schedule = "0 8 * * 1"
+target_hosts = ["workstation-win11", "server-linux"]
+command = "./linix models sync"
+mode = "routine_cache_refresh"
+description = "Haftalık models.dev + SWE-bench + Aider Polyglot canlı model ve kıyaslama önbelleğini yeniler"
+
+[automations.biweekly_radar_staleness_and_rd_audit]
+schedule = "0 11 1,15 * *"
+target_hosts = ["server-linux", "workstation-win11"]
+command = "./linix radar-audit"
+mode = "routine_read_only"
+description = "180 günlük review_due_date süresi dolan radar kayıtlarını ve 27 modül kapsamını denetler"
+
+[automations.daily_package_and_repo_drift_plan]
+schedule = "0 9 * * *"
+target_hosts = ["workstation-win11", "server-linux"]
+command = "./linix plan"
+mode = "routine_read_only"
+description = "Kaynak koddaki program/repo bildirimleri ile canlı bilgisayar arasındaki fark raporunu üretir"
+
+[automations.on_session_end_memory_consolidation]
+trigger = "event:session_milestone_or_close"
+assigned_module = "00-core-orchestrator"
+mode = "self_contained_write"
+description = "Oturum sonunda WORLD_STATE.md durumunu, öğrenilen dersleri (lessons.md) ve deneyleri günceller"

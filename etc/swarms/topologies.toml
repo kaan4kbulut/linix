@@ -1,0 +1,47 @@
+# ============================================================================
+# Linix-Computer — Paylaşımlı Karatahta ve İzole Git Worktree Sürü Topolojileri
+# ============================================================================
+
+[swarm_defaults]
+board_root = "var/run/swarm"
+worktree_root = "var/worktrees"
+worktreeinclude_template = "etc/swarms/worktreeinclude.template"
+isolate_writers_with_worktree = true
+require_independent_verifier = true
+
+[topologies.fullstack_wave]
+title = "Denetimli Fullstack Ürün Dalgası (Mimar -> İzole İnşacılar -> Bağımsız Denetçi)"
+roles = [
+  "lead-architect|00-core-orchestrator|frontier|high|read_only",
+  "backend-builder|30-dist-software-data|workhorse|medium|workspace_only",
+  "ui-craftsman|31-client-ui-craft|workhorse|medium|workspace_only",
+  "systems-integrator|21-sys-platform-native|workhorse|medium|workspace_only",
+  "eval-and-sec-gate|63-ai-evals-obs-guardrails|frontier|high|read_only",
+]
+
+[topologies.deep_research_5axis]
+title = "5 Eksenli Derin Araştırma ve Kör Nokta Sürüsü"
+roles = [
+  "research-lead|01-research-radar|frontier|high|read_only",
+  "scout-papers-specs|81-science-math-analytics|fast|low|read_only",
+  "scout-oss-code|61-ai-context-rag-memory|fast|low|read_only",
+  "scout-finops-lockin|80-product-finops-gov|fast|low|read_only",
+  "redteam-blindspot|70-sec-verification-redblue|frontier|xhigh|read_only",
+]
+
+[topologies.bugfix_hypothesis_race]
+title = "Kök Neden Hipotez Yarışı (2 İzole Çözücü + Deterministik Test Hakemi)"
+roles = [
+  "triage-lead|00-core-orchestrator|frontier|high|read_only",
+  "solver-alpha|21-sys-platform-native|workhorse|high|workspace_only",
+  "solver-beta|30-dist-software-data|workhorse|high|workspace_only",
+  "test-referee|63-ai-evals-obs-guardrails|fast|low|read_only",
+]
+
+[topologies.security_red_blue]
+title = "Kırmızı-Mavi Takım Güvenlik, AI Korkuluk ve Formal Doğrulama Sürüsü"
+roles = [
+  "red-attacker|70-sec-verification-redblue|frontier|xhigh|read_only",
+  "ai-guardrail-auditor|63-ai-evals-obs-guardrails|frontier|high|read_only",
+  "blue-hardener|50-cloud-sre-netops|workhorse|high|workspace_only",
+]

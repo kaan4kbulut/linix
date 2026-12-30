@@ -1,0 +1,31 @@
+# Ölçek Profili: GROWTH (Fullstack Ürün, Yaratıcı Görsel/Ses/Video Stüdyo, AI Ajan ve Indie Oyun — 18 Modül)
+
+[preset]
+id = "growth"
+title = "Growth Olcek (Fullstack Urun, AI Koşumu, Yaratici Studyo ve Indie Oyun)"
+architecture_style = "modular_monolith_multimodal_fullstack"
+max_parallel_agents = 5
+require_formal_spec = true
+require_load_test = true
+
+[modules]
+enabled = [
+  "00-core-orchestrator",
+  "01-research-radar",
+  "21-sys-platform-native",
+  "30-dist-software-data",
+  "31-client-ui-craft",
+  "32-media-mobile-field",
+  "40-game-engine-netcode",
+  "50-cloud-sre-netops",
+  "61-ai-context-rag-memory",
+  "62-ai-agent-harness-swarm",
+  "63-ai-evals-obs-guardrails",
+  "64-creative-visual-design",
+  "65-voice-audio-music",
+  "66-video-motion-world",
+  "67-computer-browser-workspace",
+  "70-sec-verification-redblue",
+  "80-product-finops-gov",
+  "82-knowledge-publishing-edu",
+]

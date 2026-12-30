@@ -1,0 +1,188 @@
+# ============================================================================
+# Linix-Computer — Bildirimsel Proje ve Kategorik Açık Kaynak Repo Ağacı
+# ============================================================================
+# İlke: Kendi projelerin '../<proje>' altında, açık kaynak referans repolar ise
+# dağınıklığı önlemek için '../oss/<kategori>/<repo>' ağacında (active = false) tutulur.
+
+[repos.linix_core]
+kind = "system_core"
+fhs_zone = "etc"
+url = "https://github.com/kaan4kbulut/linix.git"
+target_rel_path = "."
+preset = "hyperscale"
+hosts = ["workstation-win11", "server-linux", "mobile-android"]
+active = true
+description = "Bu işletim sisteminin ana kaynak kodu ve yaşayan mühendislik hafızası"
+
+# --- Kişisel Aktif Projeler (/projects/<kategori>/<ad>/ ağacıyla eşleşen örnek şablon) ---
+# Yeni bir proje eklediğinde './linix project init <kategori> <proje-id>' sonrası buraya kaydedebilirsin:
+# [repos.ornek_proje]
+# kind = "personal_project"
+# fhs_zone = "projects/systems"
+# url = "https://github.com/<kullanici-adin>/ornek-proje.git"
+# target_rel_path = "../ornek-proje"
+# preset = "growth"
+# hosts = ["workstation-win11", "server-linux"]
+# active = true
+# description = "Örnek modüler kişisel proje deposu"
+
+# --- Kategorik Açık Kaynak Referans Ağacı (Varsayılan active = false, diski şişirmez) ---
+[repos.oss_omarchy]
+kind = "open_source"
+fhs_zone = "usr/src/os-and-env"
+url = "https://github.com/omacom/omarchy.git"
+target_rel_path = "../oss/os-and-env/omarchy"
+preset = "nano"
+hosts = ["server-linux", "workstation-win11"]
+active = false
+description = "DHH Omarchy: dotfiles ayrımı, TUI iş akışı ve numaralı şema göçleri referansı"
+
+[repos.oss_openbot]
+kind = "open_source"
+fhs_zone = "usr/src/orchestration"
+url = "https://github.com/openbot-hub/openbot.git"
+target_rel_path = "../oss/orchestration/openbot"
+preset = "nano"
+hosts = ["workstation-win11", "server-linux"]
+active = false
+description = "ACP protokolü, 3 kademeli yetki zarfı, skills-lock.json ve yerel çok-ajan çalışma alanı"
+
+[repos.oss_openclaw]
+kind = "open_source"
+fhs_zone = "usr/src/orchestration"
+url = "https://github.com/openclaw/openclaw.git"
+target_rel_path = "../oss/orchestration/openclaw"
+preset = "nano"
+hosts = ["workstation-win11", "server-linux"]
+active = false
+description = "Çok-kanallı kişisel ajan ağ geçidi ve otomasyon ekosistemi"
+
+[repos.oss_orca]
+kind = "open_source"
+fhs_zone = "usr/src/orchestration"
+url = "https://github.com/stablyai/orca.git"
+target_rel_path = "../oss/orchestration/orca"
+preset = "nano"
+hosts = ["workstation-win11", "server-linux"]
+active = false
+description = "Mevcut aboneliklerle (BYOS) çoklu ajan filosu çalıştırma mimarisi"
+
+[repos.oss_ecc]
+kind = "open_source"
+fhs_zone = "usr/src/orchestration"
+url = "https://github.com/affaan-m/ECC.git"
+target_rel_path = "../oss/orchestration/ECC"
+preset = "nano"
+hosts = ["workstation-win11", "server-linux"]
+active = false
+description = "Kanca-tabanlı öğrenilmiş içgüdüler (instincts) ve koşum optimizasyonu"
+
+[repos.oss_opencode]
+kind = "open_source"
+fhs_zone = "usr/src/harnesses"
+url = "https://github.com/anomalyco/opencode.git"
+target_rel_path = "../oss/harnesses/opencode"
+preset = "nano"
+hosts = ["workstation-win11", "server-linux"]
+active = false
+description = "models.dev tabanlı ve #efor varyant destekli açık kaynak kodlama ajanı"
+
+[repos.oss_oh_my_openagent]
+kind = "open_source"
+fhs_zone = "usr/src/harnesses"
+url = "https://github.com/code-yeongyu/oh-my-openagent.git"
+target_rel_path = "../oss/harnesses/oh-my-openagent"
+preset = "nano"
+hosts = ["workstation-win11", "server-linux"]
+active = false
+description = "Niyet kapısı (Intent Gating), LSP+ast-grep ve hash-çapalı düzenleme koşumu"
+
+[repos.oss_crush]
+kind = "open_source"
+fhs_zone = "usr/src/harnesses"
+url = "https://github.com/charmbracelet/crush.git"
+target_rel_path = "../oss/harnesses/crush"
+preset = "nano"
+hosts = ["workstation-win11", "server-linux"]
+active = false
+description = "Charmbracelet ACP ve MCP uyumlu TUI kodlama ajanı"
+
+[repos.oss_goose]
+kind = "open_source"
+fhs_zone = "usr/src/harnesses"
+url = "https://github.com/aaif-goose/goose.git"
+target_rel_path = "../oss/harnesses/goose"
+preset = "nano"
+hosts = ["workstation-win11", "server-linux"]
+active = false
+description = "Block MCP tabanlı genişletilebilir yerel otonom geliştirici ajanı"
+
+[repos.oss_claude_mem]
+kind = "open_source"
+fhs_zone = "usr/src/memory-and-graph"
+url = "https://github.com/thedotmack/claude-mem.git"
+target_rel_path = "../oss/memory-and-graph/claude-mem"
+preset = "nano"
+hosts = ["workstation-win11", "server-linux"]
+active = false
+description = "Oturumlar arası sıkıştırılmış kalıcı bağlam ve epizodik bellek motoru"
+
+[repos.oss_codegraph]
+kind = "open_source"
+fhs_zone = "usr/src/memory-and-graph"
+url = "https://github.com/colbymchenry/codegraph.git"
+target_rel_path = "../oss/memory-and-graph/codegraph"
+preset = "nano"
+hosts = ["workstation-win11", "server-linux"]
+active = false
+description = "Yerel ön-indeksli AST kod bilgi çizgesi (%60-80 token tasarrufu)"
+
+[repos.oss_litellm]
+kind = "open_source"
+fhs_zone = "usr/src/routing-and-evals"
+url = "https://github.com/BerriAI/litellm.git"
+target_rel_path = "../oss/routing-and-evals/litellm"
+preset = "nano"
+hosts = ["server-linux", "workstation-win11"]
+active = false
+description = "Birleşik LLM ağ geçidi, efor eşleme ve failover yönlendiricisi"
+
+[repos.oss_cc_switch]
+kind = "open_source"
+fhs_zone = "usr/src/routing-and-evals"
+url = "https://github.com/farion1231/cc-switch.git"
+target_rel_path = "../oss/routing-and-evals/cc-switch"
+preset = "nano"
+hosts = ["workstation-win11", "server-linux"]
+active = false
+description = "Çoklu CLI ajanlar arası sağlayıcı ve MCP anahtarlama referansı"
+
+[repos.oss_promptfoo]
+kind = "open_source"
+fhs_zone = "usr/src/routing-and-evals"
+url = "https://github.com/promptfoo/promptfoo.git"
+target_rel_path = "../oss/routing-and-evals/promptfoo"
+preset = "nano"
+hosts = ["workstation-win11", "server-linux"]
+active = false
+description = "Deterministik istem, ajan yörüngesi (trajectory) ve kırmızı takım güvenlik eval aracı"
+
+[repos.oss_comfyui]
+kind = "open_source"
+fhs_zone = "usr/src/creative"
+url = "https://github.com/comfyanonymous/ComfyUI.git"
+target_rel_path = "../oss/creative/ComfyUI"
+preset = "nano"
+hosts = ["workstation-win11"]
+active = false
+description = "Yerel GPU üzerinde düğüm tabanlı Flux görsel ve doku üretim motoru"
+
+[repos.oss_remotion]
+kind = "open_source"
+fhs_zone = "usr/src/creative"
+url = "https://github.com/remotion-dev/remotion.git"
+target_rel_path = "../oss/creative/remotion"
+preset = "nano"
+hosts = ["workstation-win11"]
+active = false
+description = "React ve TypeScript ile programatik video ve hareketli grafik üretim çerçevesi"

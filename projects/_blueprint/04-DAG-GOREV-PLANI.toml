@@ -1,0 +1,47 @@
+# 04 — Atomik DAG Görev ve Yürütme Kuyruğu
+# Durum değerleri: "pending" | "in_progress" | "verifying" | "done" | "blocked"
+
+[project]
+id = "blueprint-example"
+live_repo_rel_path = "../blueprint-example"
+active_wave = 0
+
+[tasks.T01_contract_lock]
+wave = 0
+title = "Veri semasi, API tipleri ve DESIGN.md jetonlarinin kilitlenmesi"
+assigned_module = "00-core-orchestrator"
+depends_on = []
+max_files = 4
+out_of_scope = "Is mantigi ve ekran kodlamasi bu adimda yapilmaz"
+verify_cmd = "git status --porcelain"
+status = "pending"
+
+[tasks.T02_backend_core]
+wave = 1
+title = "Veritabani WAL katmani ve sozlesmeye uyumlu cekirdek servis"
+assigned_module = "30-dist-software-data"
+depends_on = ["T01_contract_lock"]
+max_files = 5
+out_of_scope = "Istemci arayuz bilesenlerine dokunulmaz"
+verify_cmd = "cargo test --workspace"
+status = "pending"
+
+[tasks.T03_client_ui]
+wave = 1
+title = "Estetik arketipe uyumlu klavye-oncelikli istemci ekrani"
+assigned_module = "31-client-ui-craft"
+depends_on = ["T01_contract_lock"]
+max_files = 5
+out_of_scope = "Sunucu veritabani koduna dokunulmaz"
+verify_cmd = "npm run build"
+status = "pending"
+
+[tasks.T04_adversarial_gate]
+wave = 2
+title = "Bagimsiz [P0] guvenlik, gorsel anti-slop ve entegrasyon denetimi"
+assigned_module = "70-sec-verification-redblue"
+depends_on = ["T02_backend_core", "T03_client_ui"]
+max_files = 2
+out_of_scope = "Yeni ozellik eklenmez; yalnizca dogrulama yapilir"
+verify_cmd = "gitleaks detect --no-git"
+status = "pending"

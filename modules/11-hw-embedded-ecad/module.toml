@@ -1,0 +1,26 @@
+[module]
+id = "11-hw-embedded-ecad"
+code = "HW-11"
+title = "Yüksek Hızlı PCB, ECAD ve Gömülü Firmware"
+tier = "workhorse"
+read_only = false
+max_turns = 30
+summary = "Çok katmanlı KiCad 9 PCB tasarımı, SI/PI ve Ngspice analizi, no_std Embassy Rust firmware, kart ayağa kaldırma ve Coreboot/DeviceTree akışı."
+
+[dependencies]
+modules = ["00-core-orchestrator", "10-hw-silicon-rtl"]
+mcp = ["context7", "fetch", "cad_gemcad"]
+toolchains = ["core_base", "embedded_ecad"]
+
+[gates]
+verification_commands = [
+  "kicad-cli sch erc --exit-code-violations board.kicad_sch",
+  "kicad-cli pcb drc --exit-code-violations board.kicad_pcb",
+  "ngspice -b sim/power_stage.cir",
+  "cargo clippy --all-targets -- -D warnings",
+]
+required_artifacts = [
+  "ERC/DRC temiz çok katmanlı PCB, yığın empedans tablosu ve STEP/Gerber paketi",
+  "Ngspice güç/analog doğrulama ve PDN dekuplaj analiz raporu",
+  "Derlenmiş no_std firmware ikilisi ve doğrulanmış DeviceTree/ACPI donanım sözleşmesi",
+]

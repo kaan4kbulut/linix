@@ -1,0 +1,8 @@
+[harness]
+id = "opencode"
+display_name = "OpenCode Desktop & CLI"
+output_subdir = "harnesses/opencode"
+root_rule_filename = "AGENTS.md"
+supports_subagents = true
+supports_progressive_skills = true
+supports_mcp = true

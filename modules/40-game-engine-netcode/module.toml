@@ -1,0 +1,25 @@
+[module]
+id = "40-game-engine-netcode"
+code = "GM-40"
+title = "AAA Oyun Motoru, Grafik ve Çok Oyunculu Netcode"
+tier = "frontier"
+read_only = false
+max_turns = 25
+summary = "Veri odaklı ECS oyun motoru, Godot 4/Bevy/UE5/Unity, sıfır-tahsisli 60/120Hz sabit-tik fizik (Jolt), Vulkan/DX12/Metal PBR shader boru hattı ve MTU<=1400B otoriter Rollback/Snapshot Netcode mimarisi."
+
+[dependencies]
+modules = ["00-core-orchestrator", "21-sys-platform-native"]
+mcp = ["context7", "fetch"]
+toolchains = ["core_base", "os_and_systems"]
+
+[gates]
+verification_commands = [
+  "cargo clippy --workspace -- -D warnings",
+  "cargo test --workspace",
+]
+required_artifacts = [
+  "GDD çekirdek döngü ve sabit-tik (60/120Hz) simülasyon sözleşmesi",
+  "MTU <= 1400 B otoriter UDP/QUIC snapshot-delta ve rollback protokol şeması",
+  "Kare/tik süresi (16.67 ms / 8.33 ms) ve sıfır-tahsis profilleme raporu",
+  "Deterministik fizik ve paket kaybı/gecikme simülasyon test çıktısı",
+]

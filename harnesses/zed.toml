@@ -1,0 +1,8 @@
+[harness]
+id = "zed"
+display_name = "Zed Native AI & ACP Editor"
+output_subdir = "harnesses/zed"
+root_rule_filename = ".rules"
+supports_subagents = false
+supports_progressive_skills = false
+supports_mcp = true

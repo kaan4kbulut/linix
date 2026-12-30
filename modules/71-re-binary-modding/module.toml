@@ -1,0 +1,25 @@
+[module]
+id = "71-re-binary-modding"
+code = "SEC-71"
+title = "Etik Tersine Mühendislik, İkili Analiz ve Oyun/Sistem Köprüleri"
+tier = "workhorse"
+read_only = false
+max_turns = 30
+summary = "Yasal ve etik kapsamda PE/ELF/Mach-O ikili analizi, Ghidra statik dekompilasyon, dinamik enstrümantasyon, ABI geri kazanımı ve çevrimdışı/co-op motor köprüleri modülü."
+
+[dependencies]
+modules = ["00-core-orchestrator", "21-sys-platform-native", "70-sec-verification-redblue"]
+mcp = ["context7", "fetch", "ghidra_bridge"]
+toolchains = ["core_base", "cloud_security_re"]
+
+[gates]
+verification_commands = [
+  "cargo test --workspace",
+  "cargo clippy --workspace -- -D warnings",
+  "pytest -q",
+]
+required_artifacts = [
+  "Yasal kapsam, anti-cheat/DRM dışlama ve ikili parmak izi doğrulama kaydı",
+  "ABI, çağrı kuralı, bellek hizalama ve ImHex ikili şablon sözleşmesi",
+  "Sürüm-dirençli imza (AOB/yansıma) ve IPC köprü kararlılık testi raporu",
+]

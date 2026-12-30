@@ -1,0 +1,8 @@
+[harness]
+id = "cursor"
+display_name = "Cursor AI IDE"
+output_subdir = "harnesses/cursor"
+root_rule_filename = "rules/linix-kernel.mdc"
+supports_subagents = false
+supports_progressive_skills = true
+supports_mcp = true

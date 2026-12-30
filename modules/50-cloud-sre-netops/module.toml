@@ -1,0 +1,26 @@
+[module]
+id = "50-cloud-sre-netops"
+code = "INF-50"
+title = "İnternet Omurgası, Bulut Altyapı ve SRE"
+tier = "workhorse"
+read_only = false
+max_turns = 30
+summary = "BGP/Anycast/IPv6/DNSSEC, Tailscale/WireGuard şifreli mesh, Firecracker/containerd/K8s+Cilium eBPF, OpenTofu/Nix/ArgoCD GitOps, OpenTelemetry, age sır yönetimi ve restic 3-2-1 silinemez yedekleme ile RPO~0/RTO<30sn SRE mühendisliği."
+
+[dependencies]
+modules = ["00-core-orchestrator", "21-sys-platform-native"]
+mcp = ["context7", "fetch"]
+toolchains = ["core_base", "cloud_security_re"]
+
+[gates]
+verification_commands = [
+  "tofu fmt -check",
+  "tofu validate",
+  "gitleaks detect --no-git",
+]
+required_artifacts = [
+  "Bildirimsel IaC (OpenTofu/Nix/GitOps) ve sıfır-güven ağ topolojisi sözleşmesi",
+  "SLO hata bütçesi ve OpenTelemetry gözlemlenebilirlik korelasyon tanımı",
+  "age şifreli sır yönetimi ve restic 3-2-1 geri yükleme tatbikatı kanıtı",
+  "Multi-Region felaket kurtarma (RPO~0, RTO<30sn) ve kaos doğrulama raporu",
+]

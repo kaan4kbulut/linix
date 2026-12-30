@@ -1,0 +1,8 @@
+[harness]
+id = "generic-markdown"
+display_name = "Evrensel Markdown Sürücüsü (Cursor / Windsurf / Copilot / Cline / Yerel LLM)"
+output_subdir = "harnesses/generic-markdown"
+root_rule_filename = "SYSTEM_BUNDLE.md"
+supports_subagents = false
+supports_progressive_skills = false
+supports_mcp = false

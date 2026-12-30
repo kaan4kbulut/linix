@@ -1,0 +1,23 @@
+# Cihaz Profili: 7/24 Linux Merkez Sunucu ve Derleme/Konteyner Düğümü
+# GÜVENLİK: Özel IP veya sır içermez.
+
+[host]
+id = "server-linux"
+role = "headless_24x7_server_and_builder"
+os_family = "linux"
+arch = "x86_64"
+shell = "bash"
+
+[capabilities]
+has_discrete_gpu = false
+gpu_vram_gb = 0
+supports_containers = true
+supports_bwrap_landlock = true
+supports_kvm_qemu = true
+supports_local_llm = false
+supports_cad_3d_gui = false
+supports_game_engines = false
+thermal_constrained = false
+
+[harnesses]
+installed = ["antigravity", "claude", "codex", "opencode"]

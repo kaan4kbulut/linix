@@ -1,0 +1,40 @@
+# ============================================================================
+# Linix-Computer — Yaşam Döngüsü ve Proje-İçi Çalışma Zamanı Kancaları
+# ============================================================================
+# KURAL: Çalışma zamanı kancaları küresel $HOME ayarlarına enjekte edilmez;
+# yalnızca './linix project build' ile proje-içi '<proje>/.ai/hooks.json' sınırına bağlanır.
+
+[hooks.pre_build_schema_guard]
+stage = "pre_build"
+scope = "system"
+enforced = true
+action = "validate_fhs_anti_sprawl_and_27_modules"
+description = "Derleme öncesi FHS dizin tertibini, system.toml ve 27 modül sözleşmesini doğrular"
+
+[hooks.post_build_lock_seal]
+stage = "post_build"
+scope = "system"
+enforced = true
+action = "write_sha256_system_and_skills_lock"
+description = "Üretilen neslin ve 27 becerinin SHA-256 özetlerini system.lock.json ve ext/skills-lock.json içine mühürler"
+
+[hooks.pre_sync_secret_shield]
+stage = "pre_sync"
+scope = "system"
+enforced = true
+action = "run_gitleaks_and_drift_check"
+description = "GitHub senkronizasyonu öncesi sıfır sır sızıntısı ve sıfır kilit sapması şartını zorlar"
+
+[hooks.project_pre_tool_guard]
+stage = "PreToolUse"
+scope = "project_local"
+enforced = true
+script = "ext/hooks/pre-tool-guard.py"
+description = "Proje içinde .env/sır okumasını, owned_paths klasör sınırı ihlalini ve MCP zehirlenme kalıplarını bloklar"
+
+[hooks.project_post_tool_sensor]
+stage = "PostToolUse"
+scope = "project_local"
+enforced = true
+script = "ext/hooks/post-tool-sensor.py"
+description = "Dosya düzenlemesi sonrası projenin deterministik derleme/test kapılarını hatırlatır"

@@ -1,0 +1,8 @@
+[harness]
+id = "aider"
+display_name = "Aider Terminal Pair Programmer"
+output_subdir = "harnesses/aider"
+root_rule_filename = "CONVENTIONS.md"
+supports_subagents = false
+supports_progressive_skills = false
+supports_mcp = false

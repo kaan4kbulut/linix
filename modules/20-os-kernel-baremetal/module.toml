@@ -1,0 +1,26 @@
+[module]
+id = "20-os-kernel-baremetal"
+code = "OS-20"
+title = "İşletim Sistemi Çekirdeği ve Bare-Metal Mimarisi"
+tier = "frontier"
+read_only = false
+max_turns = 25
+summary = "Monolitik, mikroçekirdek, hibrit ve deklaratif-değişmez OS mimarileri, no_std Rust/C/Assembly çekirdek inşası, sürücü yığını ve QEMU başsız önyükleme doğrulama modülü."
+
+[dependencies]
+modules = ["00-core-orchestrator", "11-hw-embedded-ecad"]
+mcp = ["context7", "fetch"]
+toolchains = ["core_base", "os_and_systems"]
+
+[gates]
+verification_commands = [
+  "cargo clippy --workspace --all-targets -- -D warnings",
+  "cargo test --workspace --lib",
+  "qemu-system-x86_64 -display none -serial stdio -no-reboot -device isa-debug-exit",
+]
+required_artifacts = [
+  "Çekirdek bellek haritası ve syscall ABI sözleşmesi",
+  "ELF çekirdek imajı ve UEFI/Limine önyükleme paketi",
+  "QEMU başsız seri-port önyükleme ve öz-test günlüğü",
+  "İmzalı atomik A/B kök dosya sistemi imaj manifestosu",
+]

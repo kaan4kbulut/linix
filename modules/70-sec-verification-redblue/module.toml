@@ -1,0 +1,26 @@
+[module]
+id = "70-sec-verification-redblue"
+code = "SEC-70"
+title = "Güvenlik Denetimi, Formal Doğrulama ve Mor Takım"
+tier = "frontier"
+read_only = true
+max_turns = 25
+summary = "Salt-okunur bağımsız adversarial güvenlik incelemesi, TLA+/Kani formal doğrulama, SLSA tedarik zinciri güvencesi ve izole laboratuvar Mavi/Mor Takım denetim modülü."
+
+[dependencies]
+modules = ["00-core-orchestrator", "01-research-radar"]
+mcp = ["context7", "fetch"]
+toolchains = ["core_base", "cloud_security_re"]
+
+[gates]
+verification_commands = [
+  "gitleaks detect --no-git",
+  "cargo deny check",
+  "semgrep scan --error",
+  "osv-scanner scan .",
+]
+required_artifacts = [
+  "STRIDE tehdit modeli ve MITRE ATT&CK eşleme matrisi",
+  "P0/P1/P2 dereceli bağımsız adversarial güvenlik denetim raporu",
+  "Formal doğrulama kanıt özeti ve CycloneDX SBOM / SLSA doğrulama kaydı",
+]

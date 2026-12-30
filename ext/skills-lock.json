@@ -1,0 +1,141 @@
+{
+  "schema_version": "3.1",
+  "skill_count": 27,
+  "skills": {
+    "linix-00-core-orchestrator": {
+      "sha256": "ae43ab66d605713c05fd12ebbc3ece0b98bc189f842b4a2550e50ed134bc66a1",
+      "path": "modules/00-core-orchestrator/SKILL.md",
+      "source": "builtin"
+    },
+    "linix-01-research-radar": {
+      "sha256": "4e07945abc29ca7b50c9def97eb1f7c9a4f0dbbc31a83bc8d72a7ce5be496718",
+      "path": "modules/01-research-radar/SKILL.md",
+      "source": "builtin"
+    },
+    "linix-10-hw-silicon-rtl": {
+      "sha256": "f508d305cba731b36873575cfa04c7797428edacb99bd05c855989d3c96f1d4c",
+      "path": "modules/10-hw-silicon-rtl/SKILL.md",
+      "source": "builtin"
+    },
+    "linix-11-hw-embedded-ecad": {
+      "sha256": "fbabaa6bd36be8c70e503815706d6c07914775177d012026a4fe28f8ec437435",
+      "path": "modules/11-hw-embedded-ecad/SKILL.md",
+      "source": "builtin"
+    },
+    "linix-12-mcad-fea-robotics": {
+      "sha256": "c98fc743ad2d1815d8696f54cce062082621ff4a5148910d32f7ce8768408c8a",
+      "path": "modules/12-mcad-fea-robotics/SKILL.md",
+      "source": "builtin"
+    },
+    "linix-13-iot-physical-edge": {
+      "sha256": "c804f6d1851054a7dba0c00c8524965580fbbd099b7e030093ec158e2989c862",
+      "path": "modules/13-iot-physical-edge/SKILL.md",
+      "source": "builtin"
+    },
+    "linix-20-os-kernel-baremetal": {
+      "sha256": "4e0c0671e1b13ba5727f4e3707712dcb4b32886abe363f4870f6e96da7c7464b",
+      "path": "modules/20-os-kernel-baremetal/SKILL.md",
+      "source": "builtin"
+    },
+    "linix-21-sys-platform-native": {
+      "sha256": "96b6c0bd00bedfc85ab4cc91ad9b674b5fe3b06e3da38ed22ee60d612be38230",
+      "path": "modules/21-sys-platform-native/SKILL.md",
+      "source": "builtin"
+    },
+    "linix-30-dist-software-data": {
+      "sha256": "6e24ae755fee6214b4ca8af17d433d2b212e5f70d8dc29c22847c04360132f3d",
+      "path": "modules/30-dist-software-data/SKILL.md",
+      "source": "builtin"
+    },
+    "linix-31-client-ui-craft": {
+      "sha256": "5e131b5aa9f83043498f6b5f9e260970ca57f8acd921d5f5bdbf7baf83761c29",
+      "path": "modules/31-client-ui-craft/SKILL.md",
+      "source": "builtin"
+    },
+    "linix-32-media-mobile-field": {
+      "sha256": "04eb42ffd2b5ddb873010d3bdd8ab26186b04553c6f2fffe9ceafb212d355d5d",
+      "path": "modules/32-media-mobile-field/SKILL.md",
+      "source": "builtin"
+    },
+    "linix-40-game-engine-netcode": {
+      "sha256": "f792affbf174f93392377c20841eb894cb4b77d667e7f336b2eba067611ae5b2",
+      "path": "modules/40-game-engine-netcode/SKILL.md",
+      "source": "builtin"
+    },
+    "linix-50-cloud-sre-netops": {
+      "sha256": "55375d8084fec3c23518d9db7e1a984347b9d09224dcef89fa1ac188788ae506",
+      "path": "modules/50-cloud-sre-netops/SKILL.md",
+      "source": "builtin"
+    },
+    "linix-60-ai-foundation-training-inference": {
+      "sha256": "e10f307bdd7014d6fc443d21abb2e015015ff48cb6607d42e9670deb48551f75",
+      "path": "modules/60-ai-foundation-training-inference/SKILL.md",
+      "source": "builtin"
+    },
+    "linix-61-ai-context-rag-memory": {
+      "sha256": "eb750d212cd4f49f376a0db9602ea0da7084ac740d4da6fca97ce79e8326764f",
+      "path": "modules/61-ai-context-rag-memory/SKILL.md",
+      "source": "builtin"
+    },
+    "linix-62-ai-agent-harness-swarm": {
+      "sha256": "660e0d608bd63fd19f73d566f7ad32a88ce651a0d42cb3a80771aa70f84c3f99",
+      "path": "modules/62-ai-agent-harness-swarm/SKILL.md",
+      "source": "builtin"
+    },
+    "linix-63-ai-evals-obs-guardrails": {
+      "sha256": "40dfa4eb49c69a4a13fe9b5beddc72104da00970c152cdafacae82c801288730",
+      "path": "modules/63-ai-evals-obs-guardrails/SKILL.md",
+      "source": "builtin"
+    },
+    "linix-64-creative-visual-design": {
+      "sha256": "bcec05c8049728f5ee1fc5dd5d90844874bf0dc16790ede64482f86bfd5a582b",
+      "path": "modules/64-creative-visual-design/SKILL.md",
+      "source": "builtin"
+    },
+    "linix-65-voice-audio-music": {
+      "sha256": "dc5558de2f2c72e4a9fdf69b4227d202bab73c3f706048c1fe6e7a5841847255",
+      "path": "modules/65-voice-audio-music/SKILL.md",
+      "source": "builtin"
+    },
+    "linix-66-video-motion-world": {
+      "sha256": "53c2fb3bc049d4ae036d6bee9bc1fcbf6c1080f06d46dc9231ef2d7f32ef7b2d",
+      "path": "modules/66-video-motion-world/SKILL.md",
+      "source": "builtin"
+    },
+    "linix-67-computer-browser-workspace": {
+      "sha256": "26bf8c657947761c01b037ad0d92b0be259acea142103a36629a0daf46bfd78a",
+      "path": "modules/67-computer-browser-workspace/SKILL.md",
+      "source": "builtin"
+    },
+    "linix-70-sec-verification-redblue": {
+      "sha256": "2647c9e2f86ea157a2b9129bd5ff7b42ffe670954e945ff5b8f913ae8c6d1376",
+      "path": "modules/70-sec-verification-redblue/SKILL.md",
+      "source": "builtin"
+    },
+    "linix-71-re-binary-modding": {
+      "sha256": "0f8ee54fe4fcfb6ea03a7ac6d980149825b5e89b1f38318a2f590aa782cfe92a",
+      "path": "modules/71-re-binary-modding/SKILL.md",
+      "source": "builtin"
+    },
+    "linix-80-product-finops-gov": {
+      "sha256": "fdef1c6728bf5e5095f19ef27eff0e57bd206ad345e8662cf82f8b1c0f0fcdf9",
+      "path": "modules/80-product-finops-gov/SKILL.md",
+      "source": "builtin"
+    },
+    "linix-81-science-math-analytics": {
+      "sha256": "c76117931be30e746d1bb3bbe9301e2fbffae6d5b725a95fd49cee486da92fc8",
+      "path": "modules/81-science-math-analytics/SKILL.md",
+      "source": "builtin"
+    },
+    "linix-82-knowledge-publishing-edu": {
+      "sha256": "ce3b1beae2e48d4361767845ba5f1688fc81e584af87671f45f98acb798b6ae8",
+      "path": "modules/82-knowledge-publishing-edu/SKILL.md",
+      "source": "builtin"
+    },
+    "linix-83-quant-finance-legal": {
+      "sha256": "2aaaccea805a5b68ee45500791fe9d5728ccbc5ef44d95da5985a77f864f01cb",
+      "path": "modules/83-quant-finance-legal/SKILL.md",
+      "source": "builtin"
+    }
+  }
+}

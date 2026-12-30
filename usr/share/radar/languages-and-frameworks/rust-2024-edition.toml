@@ -1,0 +1,15 @@
+[entry]
+id = "rust-2024-edition"
+title = "Rust 2024 Edition Sistem ve Ağ Programlama Dili"
+quadrant = "languages-and-frameworks"
+ring = "Adopt"
+verified_version = "1.85+ (Edition 2024)"
+spdx_license = "MIT OR Apache-2.0"
+exit_cost = "Medium"
+verified_at = "2026-12-30"
+review_due_date = "2027-06-28"
+rationale = "Çöp toplayıcısız bellek güvenliği, zorunlu unsafe_op_in_unsafe_fn disiplini ve async/sistem çekirdeği olgunluğu."
+primary_sources = [
+  "https://doc.rust-lang.org/edition-guide/rust-2024/index.html",
+  "https://github.com/rust-lang/rust",
+]

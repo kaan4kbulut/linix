@@ -1,0 +1,8 @@
+[harness]
+id = "gemini-cli"
+display_name = "Google Gemini CLI"
+output_subdir = "harnesses/gemini-cli"
+root_rule_filename = "GEMINI.md"
+supports_subagents = false
+supports_progressive_skills = true
+supports_mcp = true

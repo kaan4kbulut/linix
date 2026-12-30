@@ -1,0 +1,26 @@
+[module]
+id = "82-knowledge-publishing-edu"
+code = "PUB-82"
+title = "İkinci Beyin, Profesyonel Dizgi, Yayıncılık ve Eğitim"
+tier = "workhorse"
+read_only = false
+max_turns = 25
+summary = "Obsidian Zettelkasten bilgi çizgesi, MarkItDown ve Pandoc kayıpsız belge dönüşümü, Typst ve LaTeX dizgi, Astro Starlight/MdBook dokümantasyon, Slidev sunum ve etkileşimli eğitim tasarımı modülü."
+
+[dependencies]
+modules = ["00-core-orchestrator", "01-research-radar"]
+mcp = ["context7", "fetch"]
+toolchains = ["core_base", "software_data_ui"]
+
+[gates]
+verification_commands = [
+  "typst compile main.typ build/output.pdf",
+  "mdbook test",
+  "npm run build",
+]
+required_artifacts = [
+  "Kırık bağlantısız Obsidian Zettelkasten Markdown kasası ve YAML üstveri şeması",
+  "MarkItDown ve Pandoc kayıpsız belge dönüşüm doğrulama çıktısı",
+  "Typst veya LaTeX sıfır taşmalı PDF yayını ve doğrulanmış BibTeX kaynakçası",
+  "Astro Starlight-MdBook dokümantasyon derlemesi, Slidev sunumu ve kavram DAG müfredatı",
+]

@@ -1,0 +1,36 @@
+# ============================================================================
+# Linix-Computer — Omarchy-Tarzı Geliştirici Ortamı (Dotfiles) Bildirimi
+# ============================================================================
+# İlke: Sistem varsayılan şablonları 'etc/dotfiles/defaults/' altında salt-okunur
+# yaşar. './linix dotfiles plan' yalnızca canlı kullanıcı ayarlarıyla farkı gösterir;
+# hiçbir kullanıcı dosyasını onaysız ezmez.
+
+[dotfiles.git]
+template = "etc/dotfiles/defaults/gitconfig.template"
+target_win = "~/.gitconfig"
+target_linux = "~/.gitconfig"
+description = "LF satır sonu disiplini, rebase-pull, rerere ve diff algoritması temel Git profili"
+
+[dotfiles.lazygit]
+template = "etc/dotfiles/defaults/lazygit.yml"
+target_win = "~/AppData/Local/lazygit/config.yml"
+target_linux = "~/.config/lazygit/config.yml"
+description = "Klavye-öncelikli Git TUI görünüm ve dal ağacı ayarları"
+
+[dotfiles.neovim]
+template = "etc/dotfiles/defaults/init.lua"
+target_win = "~/AppData/Local/nvim/init.lua"
+target_linux = "~/.config/nvim/init.lua"
+description = "Sıfır şişkinlikli hızlı Neovim temel LSP, satır numarası ve pano profili"
+
+[dotfiles.bash_shell]
+template = "etc/dotfiles/defaults/shell.sh"
+target_win = "~/.bashrc"
+target_linux = "~/.config/linix/shell.sh"
+description = "PATH (~/.local/bin), mise, fzf ve güvenli kabuk kısayolları"
+
+[dotfiles.pwsh_shell]
+template = "etc/dotfiles/defaults/profile.ps1"
+target_win = "~/Documents/PowerShell/Microsoft.PowerShell_profile.ps1"
+target_linux = "~/.config/powershell/Microsoft.PowerShell_profile.ps1"
+description = "UTF-8 konsol kodlaması ve ~/.local/bin PATH bütünleştirmesi"

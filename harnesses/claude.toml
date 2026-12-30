@@ -1,0 +1,8 @@
+[harness]
+id = "claude"
+display_name = "Anthropic Claude Desktop & Claude Code"
+output_subdir = "harnesses/claude"
+root_rule_filename = "CLAUDE.md"
+supports_subagents = true
+supports_progressive_skills = true
+supports_mcp = true

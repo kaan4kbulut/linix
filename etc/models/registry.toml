@@ -1,0 +1,87 @@
+# ============================================================================
+# Linix-Computer v3.1 — Canlı Model Kayıt Defteri, Benchmark Kaynakları ve Efor
+# ============================================================================
+
+[catalog_sync]
+primary_registry_url = "https://models.dev/api.json"
+openrouter_fallback_url = "https://openrouter.ai/api/v1/models"
+swebench_leaderboard_url = "https://raw.githubusercontent.com/SWE-bench/swe-bench.github.io/master/data/leaderboards.json"
+aider_polyglot_url = "https://raw.githubusercontent.com/Aider-AI/aider/main/aider/website/_data/polyglot_leaderboard.yml"
+local_cache_rel_path = "var/run/models-live.local.json"
+benchmark_doc_rel_path = "usr/share/models/BENCHMARK_OZETI.md"
+refresh_interval_days = 7
+
+[active_selection]
+default_provider_order = ["anthropic", "google", "openai", "deepseek", "ollama"]
+frontier_model = "anthropic/claude-opus-5-6"
+frontier_effort = "high"
+workhorse_model = "anthropic/claude-sonnet-5-6"
+workhorse_effort = "medium"
+fast_model = "google/gemini-3.8-flash"
+fast_effort = "low"
+local_offline_model = "ollama/qwen4-35b-a3b"
+local_offline_effort = "medium"
+
+[tiers.frontier]
+purpose = "Mimari tasarım, niyet genişletme, sözleşme kilitleme, çekirdek/RTL/netcode/kantitatif algoritmalar, kör nokta avı ve [P0] bağımsız denetim"
+default_effort = "high"
+escalation_effort = "xhigh"
+claude_mapping = "opus"
+antigravity_mapping = "pro"
+codex_mapping = "gpt-6.3-astra"
+opencode_mapping = "anthropic/claude-opus-5-6#high"
+gemini_cli_mapping = "gemini-4-carbon"
+recommended_candidates = ["anthropic/claude-opus-5-6", "openai/gpt-6.3-astra", "google/gemini-4-carbon", "google/gemini-4-neon", "anthropic/claude-fable-5-2"]
+automation_safe_candidates = ["openai/gpt-6.3-astra", "anthropic/claude-opus-5-6", "deepseek/deepseek-v4-pro", "ollama/qwen4-35b-a3b"]
+max_turns = 25
+
+[tiers.workhorse]
+purpose = "Modül kodlama, yüksek zanaatlı UI/UX, veri boru hatları, RAG/CodeGraph, bilimsel hesaplama, dizgi ve TDD testleri"
+default_effort = "medium"
+escalation_effort = "high"
+claude_mapping = "sonnet"
+antigravity_mapping = "inherit"
+codex_mapping = "gpt-6.2-sol"
+opencode_mapping = "anthropic/claude-sonnet-5-6#medium"
+gemini_cli_mapping = "gemini-helium"
+recommended_candidates = ["anthropic/claude-sonnet-5-6", "openai/gpt-6.2-sol", "google/gemini-helium", "deepseek/deepseek-v4-pro", "alibaba/qwen4-max"]
+automation_safe_candidates = ["openai/gpt-6.2-sol", "anthropic/claude-sonnet-5-6", "deepseek/deepseek-v4-pro", "ollama/qwen4-35b-a3b"]
+max_turns = 30
+
+[tiers.fast]
+purpose = "Hızlı dosya/log/kod keşfi, şema/telemetri kontrolü, paralel arama izcileri ve düşük gecikmeli özetleme"
+default_effort = "low"
+minimal_effort = "minimal"
+claude_mapping = "haiku"
+antigravity_mapping = "flash"
+codex_mapping = "gpt-6-luna"
+opencode_mapping = "anthropic/claude-haiku-5-5#low"
+gemini_cli_mapping = "gemini-3.8-flash"
+recommended_candidates = ["anthropic/claude-haiku-5-5", "google/gemini-3.8-flash", "openai/gpt-6-luna", "deepseek/deepseek-v4.1-flash-1214"]
+automation_safe_candidates = ["openai/gpt-6-luna", "anthropic/claude-haiku-5-5", "deepseek/deepseek-v4.1-flash-1214", "ollama/qwen4-35b-a3b"]
+max_turns = 15
+
+[effort_levels.minimal]
+thinking_budget_tokens = 0
+target_latency = "< 1.5s"
+use_when = "Biçimlendirme, basit dosya/sembol arama, başlık çıkarma, telemetri okuma"
+
+[effort_levels.low]
+thinking_budget_tokens = 2048
+target_latency = "< 4s"
+use_when = "Paralel kod/doküman izcileri (scout), rutin şablon üretimi, standart test koşumu"
+
+[effort_levels.medium]
+thinking_budget_tokens = 8192
+target_latency = "4s - 15s"
+use_when = "Günlük özellik geliştirme, UI bileşen zanaatı, API/SQL katmanı, çok dosyalı standart refaktör"
+
+[effort_levels.high]
+thinking_budget_tokens = 24576
+target_latency = "15s - 45s"
+use_when = "Sistem mimarisi, sözleşme kilitleme, 5-eksenli derin araştırma, güvenlik denetimi ve kök neden analizi"
+
+[effort_levels.xhigh]
+thinking_budget_tokens = 65536
+target_latency = "45s+"
+use_when = "Formal doğrulama (TLA+/Kani/SVA), yarış durumu kanıtı, 2-strike salınım eskalasyonu ve kör nokta kırmızı takım eleştirisi"

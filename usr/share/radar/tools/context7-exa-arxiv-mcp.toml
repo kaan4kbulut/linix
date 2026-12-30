@@ -1,0 +1,16 @@
+[entry]
+id = "context7-exa-arxiv-mcp"
+title = "Çok-Kaynaklı Birincil Araştırma MCP Dörtlüsü (Context7 + Fetch + Exa + arXiv)"
+quadrant = "tools"
+ring = "Adopt"
+verified_version = "MCP-2026"
+spdx_license = "MIT"
+exit_cost = "Low"
+verified_at = "2026-12-30"
+review_due_date = "2027-06-28"
+rationale = "Sıfır gömülü API anahtarıyla sürüm sabitli SDK dokümanlarını, RFC şartnamelerini, semantik kod/mimari aramasını ve arXiv tam metin makalelerini birleştirir."
+primary_sources = [
+  "https://mcp.context7.com/mcp",
+  "https://mcp.exa.ai/mcp",
+  "https://pypi.org/project/arxiv-mcp-server/",
+]

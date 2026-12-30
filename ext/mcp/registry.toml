@@ -1,0 +1,99 @@
+# ============================================================================
+# Linix-Computer — Bildirimsel MCP Sunucu Kayıt Defteri (ACP + MCP + A2A)
+# ============================================================================
+
+[mcp.linix_os]
+scope = "core"
+transport = "linix_local_python"
+script = "sbin/linix-mcp.py"
+description = "Linix yerel model/benchmark/efor yönlendirici, gerçek JSONL/SQLite kota okuyucu, kod haritası ve proje/swarm köprüsü"
+
+[mcp.context7]
+scope = "core"
+transport = "http"
+url = "https://mcp.context7.com/mcp"
+description = "Kütüphane, SDK ve çerçeveler için canlı birincil kaynak dokümantasyon doğrulayıcı"
+
+[mcp.fetch]
+scope = "core"
+transport = "stdio"
+command = "uvx"
+args = ["mcp-server-fetch"]
+description = "RFC, teknik spesifikasyon ve birincil kaynak sayfalarını temiz Markdown olarak çekme aracı"
+
+[mcp.exa]
+scope = "module"
+activation_modules = ["01-research-radar", "60-ai-foundation-training-inference", "61-ai-context-rag-memory", "62-ai-agent-harness-swarm", "80-product-finops-gov", "81-science-math-analytics"]
+transport = "http"
+url = "https://mcp.exa.ai/mcp"
+description = "Anahtarsız çalışan nöral semantik web, mimari post-mortem ve kaynak kod keşif motoru"
+
+[mcp.arxiv]
+scope = "module"
+activation_modules = ["01-research-radar", "60-ai-foundation-training-inference", "81-science-math-analytics", "82-knowledge-publishing-edu"]
+transport = "stdio"
+command = "uvx"
+args = ["arxiv-mcp-server"]
+description = "Anahtarsız çalışan arXiv akademik makale arama, tam metin okuma ve literatür doğrulama motoru"
+
+[mcp.brave_search]
+scope = "module"
+activation_modules = ["01-research-radar"]
+transport = "stdio_env_optional"
+required_env = "BRAVE_API_KEY"
+command = "npx"
+args = ["-y", "@brave/brave-search-mcp-server"]
+description = "İsteğe bağlı (ortamda BRAVE_API_KEY varsa otomatik aktifleşen) bağımsız web arama motoru"
+
+[mcp.tavily_search]
+scope = "module"
+activation_modules = ["01-research-radar", "62-ai-agent-harness-swarm"]
+transport = "stdio_env_optional"
+required_env = "TAVILY_API_KEY"
+command = "npx"
+args = ["-y", "tavily-mcp@latest"]
+description = "İsteğe bağlı (ortamda TAVILY_API_KEY varsa otomatik aktifleşen) çok-adımlı araştırma arama motoru"
+
+[mcp.firecrawl]
+scope = "module"
+activation_modules = ["01-research-radar", "67-computer-browser-workspace"]
+transport = "stdio_env_optional"
+required_env = "FIRECRAWL_API_KEY"
+command = "npx"
+args = ["-y", "firecrawl-mcp@latest"]
+description = "İsteğe bağlı (ortamda FIRECRAWL_API_KEY varsa otomatik aktifleşen) derin site haritalama ve kazıma motoru"
+
+[mcp.cad_gemcad]
+scope = "module"
+activation_modules = ["11-hw-embedded-ecad", "12-mcad-fea-robotics"]
+transport = "plugin_managed"
+plugin_id = "cad"
+description = "Build123d, OpenCASCADE, KiCad 9, Ngspice, CalculiX/Gmsh FEA ve 3B B-Rep CAD Viewport"
+
+[mcp.chrome_devtools]
+scope = "module"
+activation_modules = ["31-client-ui-craft", "64-creative-visual-design", "67-computer-browser-workspace"]
+transport = "plugin_managed"
+plugin_id = "chrome-devtools-plugin"
+description = "Canlı DOM erişilebilirlik ağacı, görsel anti-slop denetimi, LCP/INP ve tarayıcı otomasyonu"
+
+[mcp.android_device_hub]
+scope = "module"
+activation_modules = ["32-media-mobile-field", "13-iot-physical-edge"]
+transport = "plugin_managed"
+plugin_id = "android-cli-plugin"
+description = "Android CLI, ADB ekran/düzen ağacı inceleme ve Jetpack Compose canlı önizleme"
+
+[mcp.gemini_api_docs]
+scope = "module"
+activation_modules = ["60-ai-foundation-training-inference", "62-ai-agent-harness-swarm", "64-creative-visual-design", "65-voice-audio-music", "66-video-motion-world"]
+transport = "plugin_managed"
+plugin_id = "gemini-api"
+description = "Gemini Interactions API, Live Duplex Voice, Genie 4 ve çok-modlu SDK resmi doküman köprüsü"
+
+[mcp.ghidra_bridge]
+scope = "module"
+activation_modules = ["71-re-binary-modding"]
+transport = "http_local_optional"
+url = "http://127.0.0.1:8765/mcp"
+description = "İzole laboratuvarda PE/ELF statik dekompilasyon ve sembol analizi köprüsü"

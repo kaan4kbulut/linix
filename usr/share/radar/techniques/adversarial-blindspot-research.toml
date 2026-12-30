@@ -1,0 +1,15 @@
+[entry]
+id = "adversarial-blindspot-research"
+title = "5 Eksenli Çok-Adımlı Derin Araştırma ve Kör Nokta Avcılığı"
+quadrant = "techniques"
+ring = "Adopt"
+verified_version = "Linix-Research-v2.1"
+spdx_license = "MIT"
+exit_cost = "Low"
+verified_at = "2026-12-30"
+review_due_date = "2027-06-28"
+rationale = "Tek sorgulu yankı odası araştırması yerine akademik (arXiv), gerçek kod (Exa/Context7), karşıt-kanıt (post-mortem) ve 24-modül çapraz kör nokta taramasını zorunlu kılar."
+primary_sources = [
+  "https://modelcontextprotocol.io/specification",
+  "https://arxiv.org/",
+]

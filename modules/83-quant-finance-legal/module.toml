@@ -1,0 +1,26 @@
+[module]
+id = "83-quant-finance-legal"
+code = "FIN-83"
+title = "Kantitatif Finans, Düz-Metin Muhasebe, Kriptografi ve Uyumluluk"
+tier = "frontier"
+read_only = false
+max_turns = 25
+summary = "Beancount/Ledger düz-metin çift taraflı muhasebe, sızıntısız kantitatif finans ve backtesting, Stripe idempotent ödeme mutabakatı, uygulamalı kriptografi/ZKP, PostHog ve KVKK/GDPR uyumluluk modülü."
+
+[dependencies]
+modules = ["00-core-orchestrator", "70-sec-verification-redblue", "80-product-finops-gov"]
+mcp = ["context7", "fetch"]
+toolchains = ["core_base", "software_data_ui"]
+
+[gates]
+verification_commands = [
+  "uv run bean-check ledger/main.beancount",
+  "uv run ruff check .",
+  "uv run pytest -q",
+]
+required_artifacts = [
+  "Sıfır dengesizlik doğrulamalı Beancount-Ledger çift taraflı defter ve T+1 mutabakat raporu",
+  "Look-ahead ve survivorship bias testlerinden geçmiş maliyet dahil kantitatif backtest raporu",
+  "Stripe HMAC-SHA256 imzalı, idempotent webhook ve abonelik durum makinesi test paketi",
+  "Denetlenmiş kriptografi-ZKP devre kısıt testi ve PostHog PII-maskeli KVKK-GDPR veri envanteri",
+]

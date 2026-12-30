@@ -1,0 +1,5 @@
+# OpenBot / Linix Worktree İzolasyon Şablonu (.worktreeinclude)
+# İzole git worktree açıldığında git-dışı hiçbir gizli (.env*) dosya kopyalanmaz;
+# yalnızca proje stüdyo kilidi görünür tutulur.
+.ai/project.lock.json
+.ai/quota-policy.json

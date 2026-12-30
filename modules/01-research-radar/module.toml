@@ -1,0 +1,24 @@
+[module]
+id = "01-research-radar"
+code = "CORE-01"
+title = "Derin Araştırma ve Teknoloji Radarı Uzmanı"
+tier = "frontier"
+read_only = true
+max_turns = 25
+summary = "Sıfır halüsinasyonlu birincil kaynak araştırması, RFC/IEEE/ISA doğrulaması, çıkış maliyeti analizi ve Teknoloji Radarı yönetimi."
+
+[dependencies]
+modules = []
+mcp = ["context7", "fetch", "exa", "arxiv"]
+toolchains = ["core_base", "research_intelligence"]
+
+[gates]
+verification_commands = [
+  "git diff --check",
+  "test -d /usr/share/radar || git status --porcelain",
+]
+required_artifacts = [
+  "Birincil kaynak kanıtlı teknik araştırma ve CVE sağlık raporu",
+  "Adopt-Trial-Assess-Hold teknoloji radarı değerlendirme kaydı",
+  "Tedarikçi kilitlenmesi ve çıkış maliyeti analizi",
+]

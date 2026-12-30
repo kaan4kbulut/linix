@@ -1,0 +1,24 @@
+[module]
+id = "62-ai-agent-harness-swarm"
+code = "AI-62"
+title = "Ajan Koşum Mühendisliği (MCP/ACP/A2A), Kancalar, Model/Efor Yönlendirme ve Swarm"
+tier = "frontier"
+read_only = false
+max_turns = 25
+summary = "Niyet kapısı, MCP+ACP+A2A protokolleri, Pre/PostToolUse kancaları, 3 kademeli yetki zarfı, dinamik model/efor seçimi ve Karatahta+Worktree sürü orkestrasyonu."
+
+[dependencies]
+modules = ["00-core-orchestrator", "61-ai-context-rag-memory"]
+mcp = ["context7", "fetch", "linix_os"]
+toolchains = ["core_base", "software_data_ui"]
+
+[gates]
+verification_commands = [
+  "pytest -q",
+  "git diff --check",
+]
+required_artifacts = [
+  "3 kademeli yetki zarfı (read_only / workspace_only / ask_first) ve owned_paths sınırı",
+  "MCP/ACP/A2A şema sözleşmesi ve Pre/PostToolUse kanca doğrulaması",
+  "Dinamik model+efor yönlendirme ve izole git worktree sürü planı",
+]

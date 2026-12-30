@@ -1,0 +1,23 @@
+[module]
+id = "80-product-finops-gov"
+code = "GOV-80"
+title = "Teknoloji Şirketi İşletimi, Ürün Planlama ve FinOps"
+tier = "frontier"
+read_only = true
+max_turns = 20
+summary = "Fikirden küresel teknoloji şirketine ölçeklenme, atomik WBS/DAG ürün planlama, açık kaynak lisans uyumluluğu, bulut/BOM/AI FinOps ve sertifikasyon yönetişimi modülü."
+
+[dependencies]
+modules = ["00-core-orchestrator", "01-research-radar"]
+mcp = ["context7", "fetch"]
+toolchains = ["core_base"]
+
+[gates]
+verification_commands = [
+  "cargo deny check licenses",
+]
+required_artifacts = [
+  "Faz uyumlu ürün yol haritası, bağımlılık DAG grafiği ve Atomik Görev paketleri",
+  "Açık kaynak ve ticari lisans uyumluluk denetim matrisi",
+  "Bulut birim ekonomisi, donanım BOM, sertifikasyon ve AI kota FinOps bütçe planı",
+]

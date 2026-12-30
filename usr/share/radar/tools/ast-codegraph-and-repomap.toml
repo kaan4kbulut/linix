@@ -1,0 +1,15 @@
+[entry]
+id = "ast-codegraph-and-repomap"
+title = "AST Tabanlı Yerel Kod Bilgi Çizgesi (ast-grep + CodeGraph RepoMap)"
+quadrant = "tools"
+ring = "Adopt"
+verified_version = "ast-grep-0.35+"
+spdx_license = "MIT"
+exit_cost = "Low"
+verified_at = "2026-12-30"
+review_due_date = "2027-06-28"
+rationale = "Büyük depolarda tüm dosyaları bağlama yığmak yerine yapısal sembol ve çağrı ilişkilerini sorgulayarak %60-80 daha düşük token ve daha az araç çağrısı sağlar."
+primary_sources = [
+  "https://ast-grep.github.io/",
+  "https://github.com/colbymchenry/codegraph",
+]

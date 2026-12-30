@@ -1,0 +1,69 @@
+# ============================================================================
+# Linix-Computer — Sıfır-Sır Sağlayıcı, Resmi OAuth Giriş ve Yerel Telemetri
+# ============================================================================
+# GÜVENLİK YASASI: Bu dosyaya ASLA API anahtarı, token, parola veya çerez yazılmaz!
+
+[providers.anthropic]
+title = "Anthropic (Claude Code Pro/Max & API)"
+cli_binary = "claude"
+login_cmd = "claude auth login"
+env_keys = ["ANTHROPIC_API_KEY"]
+quota_model = "5h_rolling_window_and_weekly_cap"
+local_usage_dir_hint = ".claude"
+
+[providers.openai]
+title = "OpenAI (Codex CLI ChatGPT Plus/Pro & API)"
+cli_binary = "codex"
+login_cmd = "codex login"
+env_keys = ["OPENAI_API_KEY"]
+quota_model = "5h_rolling_window_and_api_payg"
+local_usage_dir_hint = ".codex"
+
+[providers.google]
+title = "Google (Antigravity, Gemini CLI & AI Studio)"
+cli_binary = "agy"
+secondary_cli = "gemini"
+login_cmd = "gemini"
+env_keys = ["GEMINI_API_KEY", "GOOGLE_API_KEY"]
+quota_model = "plan_credits_and_rpm_rpd"
+local_usage_dir_hint = ".gemini"
+
+[providers.opencode]
+title = "OpenCode Çoklu-Sağlayıcı TUI & Ücretsiz Modeller"
+cli_binary = "opencode"
+login_cmd = "opencode auth login"
+env_keys = ["OPENCODE_API_KEY"]
+quota_model = "multi_provider_byok_and_free_pool"
+local_usage_dir_hint = ".local/share/opencode"
+
+[providers.github]
+title = "GitHub & GitHub Copilot CLI"
+cli_binary = "gh"
+login_cmd = "gh auth login"
+env_keys = ["GITHUB_TOKEN", "GH_TOKEN"]
+quota_model = "monthly_premium_requests_and_rest_5000_hr"
+local_usage_dir_hint = ".config/gh"
+
+[providers.deepseek]
+title = "DeepSeek API (V4 Pro & V4.1 Flash)"
+cli_binary = ""
+login_cmd = ""
+env_keys = ["DEEPSEEK_API_KEY"]
+quota_model = "payg_low_cost_high_throughput"
+local_usage_dir_hint = ""
+
+[providers.openrouter]
+title = "OpenRouter Evrensel Model Ağ Geçidi"
+cli_binary = ""
+login_cmd = ""
+env_keys = ["OPENROUTER_API_KEY"]
+quota_model = "prepaid_credit_fallback_gateway"
+local_usage_dir_hint = ""
+
+[providers.ollama_local]
+title = "Yerel GPU Çıkarım Sunucusu (Ollama / llama.cpp)"
+cli_binary = "ollama"
+login_cmd = "ollama list"
+env_keys = ["OLLAMA_HOST"]
+quota_model = "unlimited_zero_cost_local_hardware"
+local_usage_dir_hint = ".ollama"

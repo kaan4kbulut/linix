@@ -1,0 +1,8 @@
+[harness]
+id = "crush"
+display_name = "Charmbracelet Crush TUI Coding Agent"
+output_subdir = "harnesses/crush"
+root_rule_filename = "CRUSH.md"
+supports_subagents = false
+supports_progressive_skills = false
+supports_mcp = true

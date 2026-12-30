@@ -1,0 +1,4 @@
+# Tüm işletim sistemlerinde (Windows, Linux, macOS, Termux) birebir aynı SHA-256 kilit özetini üretmek için LF zorunlu
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf

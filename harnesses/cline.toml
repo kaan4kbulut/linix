@@ -1,0 +1,8 @@
+[harness]
+id = "cline"
+display_name = "Cline Autonomous Coding Agent"
+output_subdir = "harnesses/cline"
+root_rule_filename = ".clinerules/00-linix-kernel.md"
+supports_subagents = false
+supports_progressive_skills = false
+supports_mcp = true

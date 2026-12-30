@@ -1,0 +1,25 @@
+[module]
+id = "32-media-mobile-field"
+code = "SW-32"
+title = "Mobil Saha Sistemleri ve Gerçek Zamanlı Medya"
+tier = "workhorse"
+read_only = false
+max_turns = 30
+summary = "Android saha mühendisliği (android CLI, ADB, Jetpack Compose, Termux), <42C pil/termal bütçe, WebRTC/LiveKit SFU, FFmpeg medya normalizasyonu ve cpal/RNNoise düşük gecikmeli ses DSP sistemi."
+
+[dependencies]
+modules = ["00-core-orchestrator", "30-dist-software-data"]
+mcp = ["context7", "fetch", "android_device_hub"]
+toolchains = ["core_base", "software_data_ui"]
+
+[gates]
+verification_commands = [
+  "ffmpeg -v error -f lavfi -i sine=frequency=1000:duration=1 -f null -",
+  "cargo test --workspace",
+]
+required_artifacts = [
+  "Mobil saha pil ve <42C termal koruma bütçesi sözleşmesi",
+  "WebRTC/LiveKit SFU ve coturn STUN/TURN bağlantı matrisi",
+  "FFmpeg medya normalizasyon ve gerçek zamanlı ses DSP gecikme raporu",
+  "Cihaz/emülatör veya medya boru hattı otomatik doğrulama çıktısı",
+]

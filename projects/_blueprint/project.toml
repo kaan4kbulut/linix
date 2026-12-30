@@ -1,0 +1,34 @@
+# ============================================================================
+# Linix-Computer — Proje Bildirimi ve Modüler Araç/Eklenti/Otomasyon Şablonu
+# ============================================================================
+
+[project]
+id = "ornek-proje"
+title = "Örnek Modüler Proje"
+category = "systems"
+live_rel_path = "../ornek-proje"
+git_url = ""
+preset = "growth"
+preserve_custom_ai_files = true
+detected_stack = ["rust", "sqlite"]
+
+modules = [
+  "00-core-orchestrator",
+  "01-research-radar",
+  "21-sys-platform-native",
+  "30-dist-software-data",
+  "62-ai-agent-harness-swarm",
+  "63-ai-evals-obs-guardrails",
+  "70-sec-verification-redblue",
+]
+
+required_mcp = ["linix_os", "context7", "fetch"]
+required_binaries = ["git", "cargo", "rg", "gitleaks"]
+verification_gates = ["cargo check --workspace", "cargo test --workspace"]
+target_harnesses = ["antigravity", "claude", "codex", "opencode"]
+
+[automations]
+supervised_fullstack_flow = true
+worktree_branch_prefix = "wt/ornek-proje"
+routine_checks = ["check", "cve"]
+protect_interactive_models = true

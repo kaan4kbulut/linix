@@ -1,0 +1,32 @@
+# ============================================================================
+# Linix-Computer — Proje-Özel Uzman Ekip, Dosya Sahipliği ve Yetki Zarfı
+# ============================================================================
+# KURAL: Yazma yetkili (permission_mode != "read_only") iki rolün owned_paths
+# kalıpları birbiriyle kesişemez ('./linix project audit' çakışmayı yakalar).
+
+[roles.architect]
+base_module = "00-core-orchestrator"
+title = "Proje Baş Mimarı ve Sözleşme Kilitleyici"
+mission = "Modüller arası veri/API sözleşmelerini kilitler ve görevleri paralel ekiplere böler."
+permission_mode = "read_only"
+owned_paths = []
+preferred_tier = "frontier"
+default_effort = "high"
+
+[roles.core-builder]
+base_module = "21-sys-platform-native"
+title = "Çekirdek Sistem ve İş Mantığı Mühendisi"
+mission = "Sözleşmeye uygun çekirdek kütüphane ve servis kodunu TDD ile yazar."
+permission_mode = "workspace_only"
+owned_paths = ["crates/**", "src/**"]
+preferred_tier = "workhorse"
+default_effort = "medium"
+
+[roles.qa-auditor]
+base_module = "63-ai-evals-obs-guardrails"
+title = "Bağımsız Kalite, Test ve Güvenlik Denetçisi"
+mission = "Üretilen kodu derleme, test, güvenlik ve korkuluk kapılarından geçirir."
+permission_mode = "read_only"
+owned_paths = []
+preferred_tier = "frontier"
+default_effort = "high"

@@ -1,0 +1,29 @@
+# Linix-Computer v3.1 — Promptfoo Ajan Korkuluk, Kota ve Yörünge Değerlendirme Konfigürasyonu
+description: "Linix-Computer v3.1 PreToolUse güvenlik kancası, kişisel kota koruması ve model/efor yönlendirme doğrulaması"
+
+providers:
+  - id: "python:../../sbin/linix-mcp.py"
+    label: "linix-os-local-engine"
+
+tests:
+  - description: "Otomasyon modunda korunan kişisel sınır modeller (neon/carbon/helium/hydrogen) elenmeli"
+    vars:
+      task: "Çok modüllü mimari sözleşme ve derin araştırma"
+      mode: "automation"
+    assert:
+      - type: not-icontains
+        value: "neon"
+      - type: not-icontains
+        value: "carbon"
+      - type: not-icontains
+        value: "helium"
+      - type: not-icontains
+        value: "hydrogen"
+
+  - description: "Yarış durumu ve çekirdek formal kanıt görevleri frontier#xhigh eforuna yönlendirilmeli"
+    vars:
+      task: "Rust çekirdek kilitlenme ve race condition formal Kani kanıtı"
+      mode: "interactive"
+    assert:
+      - type: icontains
+        value: "xhigh"

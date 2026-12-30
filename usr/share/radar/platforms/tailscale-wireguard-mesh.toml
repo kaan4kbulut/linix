@@ -1,0 +1,15 @@
+[entry]
+id = "tailscale-wireguard-mesh"
+title = "Tailscale / WireGuard Sıfır-Güven Şifreli Cihaz Ağı"
+quadrant = "platforms"
+ring = "Adopt"
+verified_version = "WireGuard-RFC-NoiseIK"
+spdx_license = "BSD-3-Clause"
+exit_cost = "Low"
+verified_at = "2026-12-30"
+review_due_date = "2027-06-28"
+rationale = "CGNAT arkasındaki ev sunucusu, iş istasyonu ve mobil saha düğümlerini açık port bırakmadan birleştiren düşük gecikmeli kriptografik ağ katmanı."
+primary_sources = [
+  "https://www.wireguard.com/papers/wireguard.pdf",
+  "https://github.com/tailscale/tailscale",
+]

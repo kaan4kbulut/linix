@@ -1,0 +1,15 @@
+title = "Linix-Computer Sıfır-Sır Güvenlik Politikası"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Şablon yer tutucuları ve örnek dokümantasyon ifadeleri"
+paths = [
+  '''\.gitleaks\.toml$''',
+]
+regexes = [
+  '''\$\{[A-Z0-9_]+\}''',
+  '''<YOUR_[A-Z0-9_]+>''',
+  '''example\.invalid''',
+]

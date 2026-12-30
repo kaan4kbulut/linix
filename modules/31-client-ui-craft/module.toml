@@ -1,0 +1,26 @@
+[module]
+id = "31-client-ui-craft"
+code = "SW-31"
+title = "Arayüz Zanaatı, Masaüstü ve Web İstemci Mühendisliği"
+tier = "workhorse"
+read_only = false
+max_turns = 30
+summary = "DESIGN.md tasarım sözleşmesi, Anti-AI-Slop yüksek zanaat, GPUI/Slint/Tauri v2 yerel masaüstü, React 19/TypeScript web, WCAG erişilebilirlik ve 60/120 FPS kare bütçesi mühendisliği."
+
+[dependencies]
+modules = ["00-core-orchestrator", "30-dist-software-data"]
+mcp = ["context7", "fetch", "chrome_devtools"]
+toolchains = ["core_base", "software_data_ui"]
+
+[gates]
+verification_commands = [
+  "npm run build",
+  "npx vitest run",
+  "npx playwright test",
+]
+required_artifacts = [
+  "DESIGN.md görsel hiyerarşi ve etkileşim sözleşmesi",
+  "Tip güvenli istemci-sunucu şema bağlaması",
+  "WCAG 2.2 AA erişilebilirlik ve LCP/INP/FPS bütçe doğrulama raporu",
+  "Otomatik bileşen ve E2E görsel doğrulama çıktısı",
+]

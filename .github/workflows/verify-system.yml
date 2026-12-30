@@ -1,0 +1,58 @@
+name: Verify Linix-Computer OS Integrity
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+
+jobs:
+  verify-linux:
+    name: Linux FHS, Anti-Sprawl, Evals & Secret Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install Gitleaks CLI (Zero Artifact Quota)
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.24.3/gitleaks_8.24.3_linux_x64.tar.gz | sudo tar -xz -C /usr/local/bin gitleaks
+          gitleaks dir . --config .gitleaks.toml --redact --no-banner
+
+      - name: Run Python MCP, Quota & Guardrail Evals (7/7)
+        run: |
+          python3 ./tests/evals/run-guardrail-evals.py
+
+      - name: Verify system check, radar-audit (27/27), project factory, dotfiles, migrate & upgrade (Bash)
+        run: |
+          chmod +x ./linix ./sbin/linixctl.sh
+          bash -n ./sbin/linixctl.sh
+          ./linix check
+          ./linix radar-audit --strict
+          ./linix dotfiles plan
+          ./linix migrate
+          ./linix project list
+          ./linix project audit
+          ./linix automation list
+          ./linix build
+          ./linix switch
+          ./linix models recommend "cekirdek formal kanit"
+          ./linix accounts
+          ./linix quota status
+          ./linix swarm topologies
+          ./linix upgrade --offline
+          ./linix status
+          ./linix doctor
+
+  verify-windows:
+    name: Windows PowerShell v3.1 TDD, Anti-Sprawl & Project Studio Suite
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run full Linix-Computer v3.1 verification test suite
+        shell: pwsh
+        run: |
+          pwsh -NoProfile -File ./tests/verify-linixos.ps1

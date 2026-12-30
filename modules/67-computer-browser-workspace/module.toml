@@ -1,0 +1,26 @@
+[module]
+id = "67-computer-browser-workspace"
+code = "CR-67"
+title = "Otonom Bilgisayar-Tarayıcı Kullanımı ve Dijital Ofis Entegrasyonu"
+tier = "workhorse"
+read_only = false
+max_turns = 30
+summary = "Playwright/CDP DOM erişilebilirlik ağacı, yerel OS erişilebilirlik API'leri (UIA, AT-SPI2, AXUIElement), VLM geri dönüşü ve Google Workspace ile mesajlaşma otomasyonu modülü."
+
+[dependencies]
+modules = ["00-core-orchestrator", "21-sys-platform-native"]
+mcp = ["context7", "fetch", "chrome_devtools"]
+toolchains = ["core_base", "software_data_ui"]
+
+[gates]
+verification_commands = [
+  "npx playwright test --reporter=line",
+  "uv run ruff check .",
+  "uv run pytest -q",
+]
+required_artifacts = [
+  "3 katmanlı erişilebilirlik ağacı ve seçici sözleşmesi (CDP, UIA, AT-SPI2, AXUIElement)",
+  "CAPTCHA, ödeme, kimlik ve dış gönderim İnsan-Onayı (HITL) güvenlik kapısı kaydı",
+  "Google Workspace ve imzalı idempotent Webhook entegrasyon test raporu",
+  "Eylem öncesi ve sonrası durum farkı (state-diff) denetim izi",
+]

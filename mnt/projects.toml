@@ -1,0 +1,19 @@
+# ============================================================================
+# Linix-Computer — Dış Proje Bağlama Tablosu (/mnt/projects.toml)
+# ============================================================================
+# Bu tablo hangi projenin hangi ölçek profili ve ek modüllerle çalışacağını bildirir.
+# GÜVENLİK: Makineye özel gizli yollar veya özel IP'ler yerine taşınabilir göreli yollar kullanın.
+
+[mounts.example_micro_tool]
+relative_path = "../ornek-mikro-arac"
+preset = "nano"
+extra_modules = []
+active = false
+notes = "Hafta sonu MVP veya tek ikili CLI projeleri için örnek bağlama şablonu"
+
+[mounts.example_game_or_saas]
+relative_path = "../ornek-oyun-veya-saas"
+preset = "growth"
+extra_modules = ["40-game-engine-netcode"]
+active = false
+notes = "Çok oyunculu oyun veya ölçeklenen SaaS projeleri için örnek bağlama şablonu"

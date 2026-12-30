@@ -1,0 +1,21 @@
+# Cihaz Profili: Android / Termux / ADB Mobil Saha ve Bekçi Düğümü
+# GÜVENLİK: Özel IP veya sır içermez. Termal sınır (< 42C) gözetilir.
+
+[host]
+id = "mobile-android"
+role = "field_mobile_and_watchdog_node"
+os_family = "android_termux"
+arch = "arm64"
+shell = "bash"
+
+[capabilities]
+has_discrete_gpu = false
+gpu_vram_gb = 0
+supports_containers = false
+supports_kvm_qemu = false
+supports_local_llm = false
+thermal_constrained = true
+max_safe_temp_celsius = 42
+
+[harnesses]
+installed = ["generic-markdown"]

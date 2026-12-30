@@ -1,0 +1,9 @@
+[harness]
+id = "codex"
+display_name = "OpenAI Codex CLI & ChatGPT Desktop"
+output_subdir = "harnesses/codex"
+root_rule_filename = "AGENTS.md"
+supports_subagents = false
+supports_progressive_skills = true
+supports_mcp = true
+generate_compact_custom_instructions = true

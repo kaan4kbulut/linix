@@ -1,0 +1,51 @@
+# ============================================================================
+# Linix-Computer — Modüler Araç Zinciri Kataloğu (27 Modül İçin İsteğe Bağlı)
+# ============================================================================
+
+[toolchains.core_base]
+modules = ["00-core-orchestrator", "01-research-radar", "80-product-finops-gov"]
+binaries = ["git", "gh", "gitleaks", "rg", "jq"]
+install_hint_win = "winget install Git.Git GitHub.cli Gitleaks.Gitleaks BurntSushi.ripgrep.MSVC jqlang.jq"
+install_hint_linux = "mise use -g gh gitleaks ripgrep jq"
+
+[toolchains.research_intelligence]
+modules = ["01-research-radar", "61-ai-context-rag-memory", "63-ai-evals-obs-guardrails", "70-sec-verification-redblue", "81-science-math-analytics"]
+binaries = ["uv", "uvx", "gh", "rg", "ast-grep", "osv-scanner", "jq"]
+install_hint_win = "mise use -g uv; winget install ast-grep.ast-grep Google.OSV-Scanner GitHub.cli"
+install_hint_linux = "mise use -g uv ast-grep osv-scanner gh ripgrep jq"
+
+[toolchains.silicon_rtl]
+modules = ["10-hw-silicon-rtl"]
+binaries = ["verilator", "yosys", "gtkwave", "klayout"]
+install_hint_win = "WSL2 Ubuntu veya OSS CAD Suite üzerinden kurulum"
+install_hint_linux = "OSS CAD Suite veya apt install verilator yosys gtkwave klayout"
+
+[toolchains.embedded_ecad]
+modules = ["11-hw-embedded-ecad", "13-iot-physical-edge"]
+binaries = ["kicad-cli", "ngspice", "probe-rs", "qemu-system-arm", "qemu-system-riscv64"]
+install_hint_win = "winget install KiCad.KiCad QEMU.QEMU; cargo binstall probe-rs-tools"
+install_hint_linux = "apt install kicad ngspice qemu-system-misc; cargo binstall probe-rs-tools"
+
+[toolchains.mcad_fea]
+modules = ["12-mcad-fea-robotics", "66-video-motion-world"]
+binaries = ["blender", "openscad", "gmsh", "ccx"]
+install_hint_win = "winget install BlenderFoundation.Blender OpenSCAD.OpenSCAD; uv venv ile build123d"
+install_hint_linux = "apt install blender openscad gmsh calculix-ccx; uv venv ile build123d"
+
+[toolchains.os_and_systems]
+modules = ["20-os-kernel-baremetal", "21-sys-platform-native", "40-game-engine-netcode"]
+binaries = ["rustc", "cargo", "cargo-nextest", "cargo-deny", "cargo-audit", "clang", "cmake", "qemu-system-x86_64"]
+install_hint_win = "rustup + cargo binstall cargo-nextest cargo-deny cargo-audit; winget install LLVM.LLVM Kitware.CMake QEMU.QEMU"
+install_hint_linux = "rustup + mise use -g cargo-binstall; apt install clang lld cmake qemu-system-x86"
+
+[toolchains.software_data_ui]
+modules = ["30-dist-software-data", "31-client-ui-craft", "32-media-mobile-field", "60-ai-foundation-training-inference", "61-ai-context-rag-memory", "62-ai-agent-harness-swarm", "63-ai-evals-obs-guardrails", "64-creative-visual-design", "65-voice-audio-music", "66-video-motion-world", "67-computer-browser-workspace", "81-science-math-analytics", "82-knowledge-publishing-edu", "83-quant-finance-legal"]
+binaries = ["node", "uv", "ruff", "duckdb", "ffmpeg", "adb", "typst", "pandoc"]
+install_hint_win = "mise use -g node uv; winget install DuckDB.cli Gyan.FFmpeg Google.PlatformTools Typst.Typst JohnMacFarlane.Pandoc"
+install_hint_linux = "mise use -g node uv ruff duckdb ffmpeg typst pandoc"
+
+[toolchains.cloud_security_re]
+modules = ["50-cloud-sre-netops", "70-sec-verification-redblue", "71-re-binary-modding"]
+binaries = ["docker", "tofu", "restic", "age", "osv-scanner", "yara"]
+install_hint_win = "winget install OpenTofu.OpenTofu restic.restic FiloSottile.age Google.OSV-Scanner VirusTotal.YARA"
+install_hint_linux = "mise use -g opentofu restic age osv-scanner trivy"

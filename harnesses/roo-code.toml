@@ -1,0 +1,8 @@
+[harness]
+id = "roo-code"
+display_name = "Roo Code Multi-Mode Agent"
+output_subdir = "harnesses/roo-code"
+root_rule_filename = ".roo/rules/00-linix-kernel.md"
+supports_subagents = true
+supports_progressive_skills = false
+supports_mcp = true

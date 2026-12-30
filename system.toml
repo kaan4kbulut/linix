@@ -1,0 +1,98 @@
+# ============================================================================
+# Linix-Computer — Ana Sistem Bildirimi (NixOS configuration.nix + flake.nix)
+# ============================================================================
+# Bu dosya tüm bilgisayar evreninin (10 yasa, 27 modül, 15 ajan sürücüsü,
+# canlı model/benchmark/efor, kota şelalesi ve proje stüdyo fabrikası) giriş noktasıdır.
+
+[system]
+name = "linix-computer"
+display_name = "Linix-Computer v3.1 Bilgi, Ar-Ge ve Moduler Proje Isletim Sistemi"
+version = "3.1.0"
+language = "tr"
+isolation_mode = "self_contained"
+active_preset = "hyperscale"
+default_host_profile = "workstation-win11"
+
+[repository]
+provider = "github"
+owner = "kaan4kbulut"
+repo = "linix"
+branch = "main"
+visibility = "public"
+require_gitleaks_before_sync = true
+require_clean_check_before_sync = true
+
+[kernel]
+constitution_files = [
+  "kernel/00-anayasa.md",
+  "kernel/02-derin-anlama-ve-istek-cozumleme.md",
+  "kernel/05-dizin-tertibi-ve-agac-yasasi.md",
+  "kernel/10-guvenlik-ve-sirlar.md",
+  "kernel/20-dogruluk-ve-arastirma.md",
+  "kernel/25-niyet-genisletme-ve-proje-dogumu.md",
+  "kernel/30-kalite-ve-yakinsama.md",
+  "kernel/35-oz-farkindalik-ve-canli-telemetri.md",
+  "kernel/40-bellek-ve-evrim.md",
+  "kernel/45-model-efor-kota-ve-suru.md",
+]
+
+[modules]
+use_preset_modules = true
+extra_enabled = []
+disabled = []
+
+[declarative_state]
+apps_catalog = "pkg/apps.toml"
+repos_catalog = "repos/catalog.toml"
+dotfiles_manifest = "etc/dotfiles/manifest.toml"
+models_registry = "etc/models/registry.toml"
+domain_routing = "etc/models/domain-routing.toml"
+accounts_providers = "etc/accounts/providers.toml"
+quota_policy = "etc/accounts/quota-policy.toml"
+swarm_topologies = "etc/swarms/topologies.toml"
+projects_dir = "projects"
+workflows_dir = "workflows"
+automations_schedule = "etc/automations/schedules.toml"
+telemetry_runtime_file = "var/run/telemetry.local.json"
+
+[extensions]
+enable_core_mcp = true
+enable_module_mcp = true
+enable_lifecycle_hooks = true
+mcp_registry = "ext/mcp/registry.toml"
+plugin_registry = "ext/plugins/registry.toml"
+hook_registry = "ext/hooks/registry.toml"
+toolchain_registry = "ext/toolchains/registry.toml"
+skills_lock_file = "ext/skills-lock.json"
+
+[harnesses]
+enabled_targets = [
+  "antigravity",
+  "claude",
+  "codex",
+  "opencode",
+  "gemini-cli",
+  "cursor",
+  "windsurf",
+  "cline",
+  "roo-code",
+  "github-copilot",
+  "zed",
+  "aider",
+  "goose",
+  "crush",
+  "generic-markdown",
+]
+
+[evolution]
+world_state_file = "var/state/WORLD_STATE.md"
+lessons_file = "var/memory/lessons.md"
+experiments_file = "var/memory/experiments.md"
+preferences_file = "var/memory/preferences.md"
+decisions_dir = "var/memory/decisions"
+radar_matrix_file = "usr/share/radar/2026-SOTA-MATRISI.md"
+radar_discoveries_dir = "usr/share/radar/kesifler"
+model_matrix_file = "usr/share/models/MODEL_VE_EFOR_MATRISI.md"
+benchmark_summary_file = "usr/share/models/BENCHMARK_OZETI.md"
+ai_taxonomy_file = "usr/share/atlas/AI_MUHENDISLIGI_TAKSONOMISI.md"
+design_archetypes_file = "usr/share/design/ESTETIK-ARKETIPLER.md"

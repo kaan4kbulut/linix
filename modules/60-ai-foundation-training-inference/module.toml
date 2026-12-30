@@ -1,0 +1,24 @@
+[module]
+id = "60-ai-foundation-training-inference"
+code = "AI-60"
+title = "Temel Model Eğitimi, RLVR Hizalama ve Düşük Gecikmeli Çıkarım Motorları"
+tier = "frontier"
+read_only = false
+max_turns = 25
+summary = "Veri kürasyonu, 4D+ paralel eğitim, CUDA/Triton özel çekirdekleri, SFT/DPO/GRPO/RLVR hizalama, vLLM/SGLang/llama.cpp çıkarım ve niceleme modülü."
+
+[dependencies]
+modules = ["00-core-orchestrator", "01-research-radar"]
+mcp = ["context7", "fetch", "arxiv"]
+toolchains = ["core_base", "research_intelligence", "software_data_ui"]
+
+[gates]
+verification_commands = [
+  "pytest -q",
+  "ruff check .",
+]
+required_artifacts = [
+  "VRAM, KV-cache ve bant genişliği (TTFT/TPOT) analitik kapasite bütçesi",
+  "MinHashLSH tekilleştirme ve 13-gram değerlendirme sızıntı kontrol raporu",
+  "Niceleme (FP8/AWQ/GGUF) sonrası doğruluk sadakati karşılaştırması",
+]

@@ -1,0 +1,15 @@
+[entry]
+id = "sqlite-wal-fts5"
+title = "SQLite (WAL + FTS5 + Strict Tables) Yerel-Öncelikli Veri Motoru"
+quadrant = "platforms"
+ring = "Adopt"
+verified_version = "3.47+"
+spdx_license = "blessing"
+exit_cost = "Low"
+verified_at = "2026-12-30"
+review_due_date = "2027-06-28"
+rationale = "Sıfır sunucu bakım yüküyle atomik ACID yazma, tam metin arama ve tek dosya taşınabilirliği sağlayan yerel-öncelikli depolama standardı."
+primary_sources = [
+  "https://www.sqlite.org/wal.html",
+  "https://www.sqlite.org/fts5.html",
+]

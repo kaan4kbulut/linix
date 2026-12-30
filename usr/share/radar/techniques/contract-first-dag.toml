@@ -1,0 +1,15 @@
+[entry]
+id = "contract-first-dag"
+title = "Sözleşme Öncelikli Paralel DAG Orkestrasyonu"
+quadrant = "techniques"
+ring = "Adopt"
+verified_version = "OpenAPI-3.1 / Protobuf-ed2023"
+spdx_license = "Apache-2.0"
+exit_cost = "Low"
+verified_at = "2026-12-30"
+review_due_date = "2027-06-28"
+rationale = "Çok ajanlı ve çok modüllü geliştirmede dosya çakışmasını ve arayüz sapmasını sıfırlayan deterministik yürütme deseni."
+primary_sources = [
+  "https://spec.openapis.org/oas/v3.1.1.html",
+  "https://protobuf.dev/programming-guides/editions/",
+]

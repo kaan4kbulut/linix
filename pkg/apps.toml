@@ -1,0 +1,178 @@
+# ============================================================================
+# Linix-Computer — Bildirimsel Program ve Uygulama Kataloğu (/pkg/apps.toml)
+# ============================================================================
+# İlke: Bu dosya "Kaynak Kod"dur (Desired State). Dışarıdaki canlı makinede hangi
+# programların kurulu olması gerektiğini bildirir. './linix plan' canlı sistemle
+# farkı (Diff) çıkarır; './linix apply -Target apps' onaylı kurulumu yapar;
+# './linix capture' ise canlıda yeni kurulan programları yakalar.
+
+[apps.git]
+title = "Git Dağıtık Sürüm Kontrolü"
+category = "core"
+hosts = ["workstation-win11", "server-linux", "mobile-android"]
+probe_cmd = "git"
+winget = "Git.Git"
+apt = "git"
+termux = "git"
+
+[apps.github_cli]
+title = "GitHub Resmi CLI (gh)"
+category = "core"
+hosts = ["workstation-win11", "server-linux", "mobile-android"]
+probe_cmd = "gh"
+winget = "GitHub.cli"
+apt = "gh"
+termux = "gh"
+
+[apps.gitleaks]
+title = "Gitleaks Sır Sızıntı Kalkanı"
+category = "security"
+hosts = ["workstation-win11", "server-linux"]
+probe_cmd = "gitleaks"
+winget = "Gitleaks.Gitleaks"
+mise = "gitleaks"
+
+[apps.mise]
+title = "Mise Çoklu Dil ve Araç Zinciri Yöneticisi"
+category = "core"
+hosts = ["workstation-win11", "server-linux"]
+probe_cmd = "mise"
+winget = "jdx.mise"
+apt = "mise"
+
+[apps.vscode]
+title = "Visual Studio Code"
+category = "ide"
+hosts = ["workstation-win11"]
+probe_cmd = "code"
+winget = "Microsoft.VisualStudioCode"
+flatpak = "com.visualstudio.code"
+
+[apps.obsidian]
+title = "Obsidian İkinci Beyin ve Markdown Kasası"
+category = "knowledge"
+hosts = ["workstation-win11"]
+probe_paths_win = ["%LOCALAPPDATA%\\Programs\\Obsidian\\Obsidian.exe"]
+winget = "Obsidian.Obsidian"
+flatpak = "md.obsidian.Obsidian"
+
+[apps.discord]
+title = "Discord İletişim ve Topluluk İstemcisi"
+category = "communication"
+hosts = ["workstation-win11"]
+probe_paths_win = ["%LOCALAPPDATA%\\Discord\\Update.exe"]
+winget = "Discord.Discord"
+flatpak = "com.discordapp.Discord"
+
+[apps.blender]
+title = "Blender 3B Modelleme, Animasyon ve Render Stüdyosu"
+category = "creative_3d"
+hosts = ["workstation-win11"]
+probe_cmd = "blender"
+winget = "BlenderFoundation.Blender"
+apt = "blender"
+
+[apps.openscad]
+title = "OpenSCAD Kod Tabanlı Parametrik CAD"
+category = "cad"
+hosts = ["workstation-win11"]
+probe_cmd = "openscad"
+winget = "OpenSCAD.OpenSCAD"
+apt = "openscad"
+
+[apps.godot]
+title = "Godot Engine Açık Kaynak Oyun Motoru"
+category = "game_engine"
+hosts = ["workstation-win11"]
+probe_cmd = "godot"
+winget = "GodotEngine.GodotEngine"
+flatpak = "org.godotengine.Godot"
+
+[apps.obs_studio]
+title = "OBS Studio Kayıt ve Canlı Yayın Merkezi (WebSocket Destekli)"
+category = "creative_video"
+hosts = ["workstation-win11"]
+probe_paths_win = ["C:\\Program Files\\obs-studio\\bin\\64bit\\obs64.exe"]
+winget = "OBSProject.OBSStudio"
+flatpak = "com.obsproject.Studio"
+
+[apps.ollama]
+title = "Ollama Yerel GPU Model Sunucusu"
+category = "ai_engine"
+hosts = ["workstation-win11"]
+probe_cmd = "ollama"
+winget = "Ollama.Ollama"
+
+[apps.qemu]
+title = "QEMU Sistem ve Çekirdek Emülatörü"
+category = "virtualization"
+hosts = ["workstation-win11", "server-linux"]
+probe_cmd = "qemu-system-x86_64"
+probe_paths_win = ["C:\\Program Files\\qemu\\qemu-system-x86_64.exe"]
+winget = "QEMU.QEMU"
+apt = "qemu-system-x86"
+
+[apps.tailscale]
+title = "Tailscale Şifreli Cihazlar Arası Mesh Ağ"
+category = "network"
+hosts = ["workstation-win11", "server-linux"]
+probe_cmd = "tailscale"
+winget = "Tailscale.Tailscale"
+apt = "tailscale"
+
+[apps.docker]
+title = "Docker Konteyner Çalışma Zamanı"
+category = "cloud_infra"
+hosts = ["server-linux"]
+probe_cmd = "docker"
+winget = "Docker.DockerDesktop"
+apt = "docker.io"
+
+# --- Omarchy-Tarzı Terminal Çalışma Ortamı (TUI) ve Kod Zekâsı Araçları ---
+[apps.lazygit]
+title = "Lazygit Terminal Git TUI Kokpiti"
+category = "tui_workspace"
+hosts = ["workstation-win11", "server-linux"]
+probe_cmd = "lazygit"
+winget = "JesseDuffield.lazygit"
+apt = "lazygit"
+
+[apps.neovim]
+title = "Neovim Klavye-Öncelikli Modal Editör"
+category = "tui_workspace"
+hosts = ["workstation-win11", "server-linux", "mobile-android"]
+probe_cmd = "nvim"
+winget = "Neovim.Neovim"
+apt = "neovim"
+termux = "neovim"
+
+[apps.fzf]
+title = "Fzf Bulanık (Fuzzy) Terminal Arama ve Menü Seçici"
+category = "tui_workspace"
+hosts = ["workstation-win11", "server-linux", "mobile-android"]
+probe_cmd = "fzf"
+winget = "junegunn.fzf"
+apt = "fzf"
+termux = "fzf"
+
+[apps.btop]
+title = "Btop Canlı Sistem ve Süreç İzleme TUI"
+category = "tui_workspace"
+hosts = ["server-linux"]
+probe_cmd = "btop"
+apt = "btop"
+
+[apps.ast_grep]
+title = "ast-grep (sg) Yapısal AST Kod Arama ve Dönüştürme"
+category = "ai_code_intel"
+hosts = ["workstation-win11", "server-linux"]
+probe_cmd = "ast-grep"
+winget = "ast-grep.ast-grep"
+mise = "ast-grep"
+
+[apps.opencode]
+title = "OpenCode Açık Kaynak Çok-Modelli TUI Kodlama Ajanı"
+category = "ai_engine"
+hosts = ["workstation-win11", "server-linux"]
+probe_cmd = "opencode"
+mise = "npm:opencode-ai"

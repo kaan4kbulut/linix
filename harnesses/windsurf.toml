@@ -1,0 +1,8 @@
+[harness]
+id = "windsurf"
+display_name = "Windsurf Cascade IDE"
+output_subdir = "harnesses/windsurf"
+root_rule_filename = ".windsurfrules"
+supports_subagents = false
+supports_progressive_skills = true
+supports_mcp = true

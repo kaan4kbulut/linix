@@ -1,0 +1,15 @@
+[entry]
+id = "models-dev-and-quota-waterfall"
+title = "models.dev Canlı Model Kayıt Defteri ve Çok-Hesaplı Kota Şelalesi"
+quadrant = "tools"
+ring = "Adopt"
+verified_version = "models.dev-2026-12"
+spdx_license = "MIT"
+exit_cost = "Low"
+verified_at = "2026-12-30"
+review_due_date = "2027-06-28"
+rationale = "330+ sağlayıcının bağlam limitlerini, araç/akıl-yürütme bayraklarını ve birim fiyatlarını sıfır API anahtarıyla canlı senkronize eder ve 429 anında yedek sağlayıcıya geçirir."
+primary_sources = [
+  "https://models.dev/api.json",
+  "https://github.com/anomalyco/opencode",
+]

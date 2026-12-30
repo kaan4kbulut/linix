@@ -1,0 +1,8 @@
+gui:
+  nerdFontsVersion: "3"
+  showFileTree: true
+  border: rounded
+git:
+  paging:
+    colorArg: always
+  autoFetch: false
