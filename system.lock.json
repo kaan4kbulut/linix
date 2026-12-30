@@ -1,7 +1,7 @@
 {
   "schema_version": "3.1",
   "system_name": "linix-computer",
-  "generation": "gen-0017",
+  "generation": "gen-0018",
   "active_preset": "hyperscale",
   "enabled_modules": [
     "00-core-orchestrator",
@@ -233,7 +233,7 @@
     "tests/evals/promptfooconfig.yaml": "13a69d52874f3d487af7c4b360af914f33c540446149eea1e9def32d53f2dd24",
     "tests/evals/run-guardrail-evals.py": "4aad7dabea678b2172ab5a71b98ee36970c4340aa60132606f4414d2db6ee508",
     "tests/verify-linixos.ps1": "0ac903d457f5722d2064024986413dd3f33763bb568fddb307b82009450d5a29",
-    "tests/verify_linix_core.py": "a4f8ecd58c17ba653373d656cae037e63dbeeb29b0758d4fef8dfe1355f054b6",
+    "tests/verify_linix_core.py": "4773f86d2784133f6481a00736310fd8ef68d70b6fe4da27553960f7ac60b567",
     "workflows/autonomous-daemon-loop.md": "8a4d87fb4f88756769f74e6e9c728821d958d21773f97a98223e04a47b7d7f2b",
     "workflows/autonomous-rd-and-self-evolution.md": "930271ef8180e2e3c67fe2c7574a9b6473628e1b031793dac10d025474572025",
     "workflows/creative-multimodal-pipeline.md": "aeec3740e42196cb5bf5c1719d955c9b2c6ca2c4d393eaccb1e8a5c4eb067c2b",

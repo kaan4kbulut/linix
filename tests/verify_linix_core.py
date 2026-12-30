@@ -64,7 +64,7 @@ def main() -> int:
                 cmd = [str(clone_dir / "linix")] + args_list
             else:
                 cmd = ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(clone_dir / "sbin" / "linixctl.ps1")] + args_list
-            return subprocess.run(cmd, cwd=str(clone_dir), capture_output=True, text=True, env=env, timeout=120)
+            return subprocess.run(cmd, cwd=str(clone_dir), capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=120)
 
         # 2. P0-2: Gitleaks PATH'te yokken check kesin fail-closed (exit != 0) vermeli
         if os.name != "nt":
@@ -79,8 +79,8 @@ def main() -> int:
                     except FileExistsError:
                         pass
             r_no_gl = run_linix(["check"], env_extra={"PATH": str(no_gl_bin)})
-            check(r_no_gl.returncode != 0 and "gitleaks" in (r_no_gl.stdout + r_no_gl.stderr).lower(),
-                  "P0-2: Gitleaks PATH'te yokken 'linix check' fail-closed (exit != 0) verdi", r_no_gl.stdout + r_no_gl.stderr)
+            check(r_no_gl.returncode != 0 and "gitleaks" in ((r_no_gl.stdout or "") + (r_no_gl.stderr or "")).lower(),
+                  "P0-2: Gitleaks PATH'te yokken 'linix check' fail-closed (exit != 0) verdi", (r_no_gl.stdout or "") + (r_no_gl.stderr or ""))
 
         # 3. P1-04: system.lock.json silindiginde check fail-closed vermeli
         lock_p = clone_dir / "system.lock.json"
@@ -88,7 +88,7 @@ def main() -> int:
         lock_p.unlink()
         r_nolock = run_linix(["check"])
         lock_p.write_bytes(lock_bak)
-        check(r_nolock.returncode != 0, "P1-04: system.lock.json eksik oldugunda 'linix check' fail-closed verdi", r_nolock.stdout + r_nolock.stderr)
+        check(r_nolock.returncode != 0, "P1-04: system.lock.json eksik oldugunda 'linix check' fail-closed verdi", (r_nolock.stdout or "") + (r_nolock.stderr or ""))
 
         # 4. P1-03: sbin/linix-mcp.py kurcalandiginda system.lock.json sapmayi yakalamali
         mcp_p = clone_dir / "sbin" / "linix-mcp.py"
@@ -96,15 +96,15 @@ def main() -> int:
         mcp_p.write_text(mcp_orig.decode("utf-8") + "\n# tamper test\n", encoding="utf-8")
         r_tamper = run_linix(["check"])
         mcp_p.write_bytes(mcp_orig)
-        check(r_tamper.returncode != 0, "P1-03: sbin/linix-mcp.py kurcalamasi system.lock.json tarafindan yakalandi", r_tamper.stdout + r_tamper.stderr)
+        check(r_tamper.returncode != 0, "P1-03: sbin/linix-mcp.py kurcalamasi system.lock.json tarafindan yakalandi", (r_tamper.stdout or "") + (r_tamper.stderr or ""))
 
         # 5. P0-2 & P0-4: switch --dry-run hicbir dosya degistirmemeli
         r_dry = run_linix(["switch", "--dry-run"])
-        check(r_dry.returncode == 0 and "DRY-RUN" in r_dry.stdout, "P0-2: switch --dry-run salt-okunur calisti", r_dry.stdout + r_dry.stderr)
+        check(r_dry.returncode == 0 and "DRY-RUN" in r_dry.stdout, "P0-2: switch --dry-run salt-okunur calisti", (r_dry.stdout or "") + (r_dry.stderr or ""))
 
         # 6. P0-3 & P1-10: Izole fake_home'a global switch + codex yedegi + mutlak skill yolu + git_commit kaydi
         r_sw = run_linix(["switch", "--preset", "hyperscale", "--global", "--home-root", str(fake_home)])
-        check(r_sw.returncode == 0, "Izole fake_home uzerinde switch --global basarili", r_sw.stdout + r_sw.stderr)
+        check(r_sw.returncode == 0, "Izole fake_home uzerinde switch --global basarili", (r_sw.stdout or "") + (r_sw.stderr or ""))
         cur_j = json.loads((clone_dir / "var" / "generations" / "current.json").read_text(encoding="utf-8"))
         gen_j = json.loads((clone_dir / "var" / "generations" / cur_j["current_generation"] / "generation.json").read_text(encoding="utf-8"))
         check(bool(gen_j.get("git_commit")), f"P0-4: generation.json kaynak git_commit SHA kaydetti ({gen_j.get('git_commit')})")
@@ -135,7 +135,7 @@ def main() -> int:
             pre_hooks = ((cs.get("hooks") or {}).get("PreToolUse") or [])
             cl_set_ok = bool(deny_list) and bool(pre_hooks) and "onFailure" in json.dumps(pre_hooks)
         check(r_pb.returncode == 0 and cl_set_ok,
-              "P0-1: project build .claude/settings.json icine PreToolUse (onFailure:block) ve permissions.deny derledi", r_pb.stdout + r_pb.stderr)
+              "P0-1: project build .claude/settings.json icine PreToolUse (onFailure:block) ve permissions.deny derledi", (r_pb.stdout or "") + (r_pb.stderr or ""))
 
         # 9. P0-6: automation run mevcut gorev dalinin commit gecmisini sifirlamamali (-b vs -B)
         wt_repo = td_p / "wt_repo"
@@ -151,17 +151,17 @@ def main() -> int:
         (wt_repo / "work.txt").write_text("important\n", encoding="utf-8")
         subprocess.run(["git", "add", "."], cwd=str(wt_repo), capture_output=True)
         subprocess.run(["git", "commit", "-m", "keep-commit"], cwd=str(wt_repo), capture_output=True)
-        keep_sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(wt_repo), capture_output=True, text=True).stdout.strip()
+        keep_sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(wt_repo), capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.strip()
         subprocess.run(["git", "checkout", "main"], cwd=str(wt_repo), capture_output=True)
         r_auto = run_linix(["automation", "run", p_id, "--task", "keep-me", "--target-dir", str(wt_repo)])
-        after_sha = subprocess.run(["git", "rev-parse", branch_name], cwd=str(wt_repo), capture_output=True, text=True).stdout.strip()
+        after_sha = subprocess.run(["git", "rev-parse", branch_name], cwd=str(wt_repo), capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.strip()
         check(r_auto.returncode == 0 and after_sha == keep_sha,
-              f"P0-6: automation run mevcut dalin commit gecmisini korudu ({keep_sha[:7]} == {after_sha[:7]})", r_auto.stdout + r_auto.stderr)
+              f"P0-6: automation run mevcut dalin commit gecmisini korudu ({keep_sha[:7]} == {after_sha[:7]})", (r_auto.stdout or "") + (r_auto.stderr or ""))
 
         # 10. Guardrail & MCP evals (genisletilmis paket)
         r_ev = subprocess.run([sys.executable, str(clone_dir / "tests" / "evals" / "run-guardrail-evals.py")],
-                              cwd=str(clone_dir), capture_output=True, text=True, timeout=60)
-        check(r_ev.returncode == 0, "Genisletilmis run-guardrail-evals.py %100 gecti", r_ev.stdout + r_ev.stderr)
+                              cwd=str(clone_dir), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
+        check(r_ev.returncode == 0, "Genisletilmis run-guardrail-evals.py %100 gecti", (r_ev.stdout or "") + (r_ev.stderr or ""))
 
     print(f"\nIZOLE SOZLESME TEST SONUCU: {PASSED} GECTI | {FAILED} BASARISIZ")
     return 1 if FAILED > 0 else 0

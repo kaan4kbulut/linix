@@ -1,4 +1,4 @@
-# Linix-Computer v3.1 — Deterministik Doğrulama, Korkuluk Evals ve Kanıt Paketi (TDD)
+﻿# Linix-Computer v3.1 — Deterministik Doğrulama, Korkuluk Evals ve Kanıt Paketi (TDD)
 # Hem Windows PowerShell 5.1 hem PowerShell 7+ (pwsh) üzerinde sıfır dış bağımlılıkla çalışır.
 
 $ErrorActionPreference = "Stop"

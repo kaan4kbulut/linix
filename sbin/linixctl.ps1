@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
     linixctl.ps1 — Linix-Computer v3.1 Deklaratif Bilgi, FHS Ağaç Tertibi ve Proje Stüdyosu Motoru
 .DESCRIPTION
