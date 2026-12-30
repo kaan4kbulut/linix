@@ -292,10 +292,6 @@ def tool_quota_status(args: Dict[str, Any]) -> Dict[str, Any]:
         "warnings": warnings,
         "usage": usage,
     }
-    if not args.get("home_override"):
-        out_p = REPO_ROOT / "var" / "run" / "usage-ledger.local.json"
-        out_p.parent.mkdir(parents=True, exist_ok=True)
-        out_p.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8", newline="\n")
     return result
 
 
@@ -309,8 +305,9 @@ def normalize_provider_key(model_id: str) -> str:
     return "ollama_local" if prov == "ollama" else prov
 
 
+DOC_TYPO_RE = re.compile(r"\b(readme|yaz[ıi]m\s+hatas[ıi]|typo|imla|yorum\s+sat[ıi]r[ıi])\b", re.IGNORECASE)
 XHIGH_RE = re.compile(
-    r"\b(formal|tla\+|kani|race\s+condition|yar[ıi][şs]\s+durumu|deadlock|kilitlenme|rtl|[çc]ekirdek|kernel|kriptograf\w*|k[öo]r\s+nokta|blindspot|2-strike|sal[ıi]n[ıi]m)\b",
+    r"\b(formal|tla\+|kani|race\s+condition|yar[ıi][şs]\s+durumu|deadlock|kilitlenm\w*|veri\s+bozulm\w*|rtl|[çc]ekirde[kğ]\w*|kernel|kriptograf\w*|k[öo]r\s+nokta|blindspot|2-strike|sal[ıi]n[ıi]m)\b",
     re.IGNORECASE,
 )
 HIGH_RE = re.compile(
@@ -357,7 +354,7 @@ def tool_recommend_model(args: Dict[str, Any]) -> Dict[str, Any]:
         reason_parts.append(f"Alan={domain_name} ({module_id})")
 
     escalated = False
-    if XHIGH_RE.search(task):
+    if XHIGH_RE.search(task) and not DOC_TYPO_RE.search(task):
         escalated = TIER_RANK["frontier"] > TIER_RANK.get(domain_tier, 2)
         tier = "frontier"
         effort = "xhigh"
@@ -372,7 +369,7 @@ def tool_recommend_model(args: Dict[str, Any]) -> Dict[str, Any]:
         effort = "low"
         reason_parts.append("hizli kesif/tarama gorevi (asiri-dusunme engeli fast#low)")
     else:
-        reason_parts.append(f"SWE-bench/Aider dengeli {tier}#{effort} profili")
+        reason_parts.append(f"statik alan/kural tabanli {tier}#{effort} profili")
 
     tier_cfg = reg.get(f"tiers.{tier}", {})
     if mode == "automation":
@@ -396,11 +393,23 @@ def tool_recommend_model(args: Dict[str, Any]) -> Dict[str, Any]:
             if m not in pool:
                 pool.append(m)
 
-    chosen = pool[0] if pool else "ollama/qwen4-35b-a3b"
+    chosen = None
     for cand in pool:
         if normalize_provider_key(cand) not in cooldowns:
             chosen = cand
             break
+    if chosen is None:
+        return {
+            "status": "unavailable",
+            "task": task,
+            "module_id": module_id,
+            "mode": mode,
+            "error": "Tum aday saglayicilar 429 soguma durumunda.",
+            "active_cooldowns": read_active_cooldowns(),
+            "recommended_model": "",
+            "recommended_with_effort": "",
+            "rationale": " | ".join(reason_parts + ["tum adaylar sogumada (unavailable)"]),
+        }
 
     live_cache_path = REPO_ROOT / "var" / "run" / "models-live.local.json"
     live_meta: Dict[str, Any] = {"synced": False}
@@ -521,7 +530,6 @@ def resolve_safe_swarm_dir(sw_root: pathlib.Path, sid: str) -> Optional[pathlib.
 def tool_swarm_board(args: Dict[str, Any]) -> Dict[str, Any]:
     action = str(args.get("action", "list")).lower()
     sw_root = REPO_ROOT / "var" / "run" / "swarm"
-    sw_root.mkdir(parents=True, exist_ok=True)
     sid = str(args.get("swarm_id", "")).strip()
 
     if action in ("post", "read") and sid:
@@ -535,12 +543,17 @@ def tool_swarm_board(args: Dict[str, Any]) -> Dict[str, Any]:
             role = re.sub(r"[^A-Za-z0-9_.-]", "_", str(args.get("role", "agent")))[:40]
             msg = str(args.get("message", "")).strip()
             stamp = time.strftime("%H:%M:%S")
-            cur = bp.read_text(encoding="utf-8-sig").rstrip("\n")
-            bp.write_text(f"{cur}\n- `[{stamp}] [{role}]` {msg}\n", encoding="utf-8", newline="\n")
+            ev_line = json.dumps({"time": stamp, "role": role, "message": msg}, ensure_ascii=False) + "\n"
+            with (sdir / "events.jsonl").open("a", encoding="utf-8") as ef:
+                ef.write(ev_line)
+            with bp.open("a", encoding="utf-8") as bf:
+                bf.write(f"- `[{stamp}] [{role}]` {msg}\n")
             return {"ok": True, "swarm_id": sid, "posted_by": role}
         return {"swarm_id": sid, "board_markdown": bp.read_text(encoding="utf-8-sig")}
 
     swarms = []
+    if not sw_root.exists():
+        return {"active_swarms": []}
     for d in sorted(sw_root.glob("swarm-*"), reverse=True):
         rp = d / "roster.json"
         if rp.exists():
@@ -638,7 +651,7 @@ def handle_rpc(msg: Dict[str, Any]) -> Optional[Dict[str, Any]]:
             "result": {
                 "protocolVersion": proto_ver,
                 "capabilities": {"tools": {}},
-                "serverInfo": {"name": "linix-os-mcp", "version": "3.1.0"},
+                "serverInfo": {"name": "linix-os-mcp", "version": str((read_linix_toml(REPO_ROOT / "system.toml").get("system") or {}).get("version", "3.2.0"))},
             },
         }
     if method.startswith("notifications/"):
@@ -683,7 +696,8 @@ def serve_stdio() -> int:
         if not stripped:
             continue
         use_headers = False
-        if b":" in first and not stripped.startswith(b"{"):
+        low_first = stripped.lower()
+        if low_first.startswith((b"content-length:", b"content-type:")):
             headers: Dict[str, str] = {}
             line_b = first
             while line_b and line_b not in (b"\r\n", b"\n"):
@@ -705,11 +719,21 @@ def serve_stdio() -> int:
         else:
             body = stripped
 
+        def send_msg(obj: Dict[str, Any]) -> None:
+            pl = json.dumps(obj, ensure_ascii=False).encode("utf-8")
+            if use_headers:
+                stdout_b.write(f"Content-Length: {len(pl)}\r\n\r\n".encode("ascii") + pl)
+            else:
+                stdout_b.write(pl + b"\n")
+            stdout_b.flush()
+
         try:
             req = json.loads(body.decode("utf-8"))
         except Exception:
+            send_msg({"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "Parse error"}})
             continue
         if not isinstance(req, dict):
+            send_msg({"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "Invalid Request (batch/non-object unsupported)"}})
             continue
 
         resp = handle_rpc(req)

@@ -1,4 +1,4 @@
-﻿<#
+<#
 .SYNOPSIS
     linixctl.ps1 — Linix-Computer v3.1 Deklaratif Bilgi, FHS Ağaç Tertibi ve Proje Stüdyosu Motoru
 .DESCRIPTION
@@ -1152,7 +1152,7 @@ function Invoke-Build([string]$OverridePreset = "") {
     # 1. Tum etkin modullerin becerilerini (SKILL.md - Progressive Disclosure) derle
     foreach ($m in $eff.Modules) {
         $mDir = Join-Path $RepoRoot "modules\$m"
-        $skRaw = Read-Utf8 (Join-Path $mDir "SKILL.md")
+        $skRaw = (Read-Utf8 (Join-Path $mDir "SKILL.md")) -replace "\.\./\.\./usr/", "${repoPosix}/usr/"
         $skillName = "linix-$m"
         Write-Utf8Lf (Join-Path $agDir "skills\$skillName\SKILL.md") $skRaw
         Write-Utf8Lf (Join-Path $clDir "skills\$skillName\SKILL.md") $skRaw
@@ -2779,6 +2779,16 @@ function Invoke-Project([string]$SubCmd = "list", [string]$PArg1 = "", [string]$
             }
         }
         Write-Utf8Lf (Join-Path $aiDir "hooks.json") ($hooksObj | ConvertTo-Json -Depth 10)
+    $clProjDir = Join-Path $targetRoot ".claude"
+    New-Item -ItemType Directory -Force -Path $clProjDir | Out-Null
+    $clSetObj = [ordered]@{
+        hooks = [ordered]@{
+            PreToolUse = @([ordered]@{ matcher = "Edit|Write|MultiEdit|Bash|PowerShell|Grep|Glob|mcp__.*"; hooks = @([ordered]@{ type = "command"; command = ("python3 " + $guardPosix + " --lock " + $lockPosix); onFailure = "block" }) })
+            PostToolUse = @([ordered]@{ matcher = "Edit|Write|MultiEdit"; hooks = @([ordered]@{ type = "command"; command = ("python3 " + $sensPosix + " --lock " + $lockPosix) }) })
+        }
+        permissions = [ordered]@{ deny = @("Read(.env*)", "Edit(.env*)", "Read(**/*.pem)", "Read(**/*.key)", "Read(**/.ssh/id_*)", "Read(**/credentials.json)", "Read(**/.credentials.json)") }
+    }
+    Write-Utf8Lf (Join-Path $clProjDir "settings.json") ($clSetObj | ConvertTo-Json -Depth 10)
 
         $autoToml = @(
             "# $Marker",

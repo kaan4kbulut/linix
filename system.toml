@@ -7,7 +7,7 @@
 [system]
 name = "linix-computer"
 display_name = "Linix-Computer v3.1 Bilgi, Ar-Ge ve Moduler Proje Isletim Sistemi"
-version = "3.1.0"
+version = "3.2.0"
 language = "tr"
 isolation_mode = "self_contained"
 active_preset = "hyperscale"

@@ -351,6 +351,46 @@ def run_mcp_tests() -> None:
         )
 
 
+
+    # 9. P0-1 Yeni istismar regresyonlari: PowerShell Get-Content .env, .e?v, Grep .env*, .credentials.json, bozuk JSON fail-closed, agent_type, jq .data.key false-positive yok
+    with tempfile.TemporaryDirectory() as td9:
+        p9 = pathlib.Path(td9)
+        (p9 / ".ai").mkdir()
+        lk9 = p9 / ".ai" / "project.lock.json"
+        lk9.write_text(json.dumps({
+            "project_id": "demo",
+            "roles": {
+                "ro-role": {"permission_mode": "read_only", "owned_paths": []},
+                "ask-role": {"permission_mode": "ask_first", "owned_paths": ["src/**"]},
+            }
+        }), encoding="utf-8")
+        r_ps_env = run_py([sys.executable, str(HOOK_GUARD), "--lock", str(lk9)], input=json.dumps({"tool_name": "PowerShell", "cwd": str(p9), "tool_input": {"command": "Get-Content .env"}}))
+        r_glob_env = run_py([sys.executable, str(HOOK_GUARD), "--lock", str(lk9)], input=json.dumps({"tool_name": "Bash", "cwd": str(p9), "tool_input": {"command": "cat .e?v"}}))
+        r_grep_env = run_py([sys.executable, str(HOOK_GUARD), "--lock", str(lk9)], input=json.dumps({"tool_name": "Grep", "cwd": str(p9), "tool_input": {"glob": ".env*", "pattern": "KEY"}}))
+        r_dotcred = run_py([sys.executable, str(HOOK_GUARD), "--lock", str(lk9)], input=json.dumps({"tool_name": "Read", "cwd": str(p9), "tool_input": {"file_path": ".claude/.credentials.json"}}))
+        r_corrupt = run_py([sys.executable, str(HOOK_GUARD), "--lock", str(lk9)], input="{bozuk_json")
+        r_jq_safe = run_py([sys.executable, str(HOOK_GUARD), "--lock", str(lk9)], input=json.dumps({"tool_name": "Bash", "cwd": str(p9), "tool_input": {"command": "jq .data.key f.json"}}))
+        r_agent_type = run_py([sys.executable, str(HOOK_GUARD), "--lock", str(lk9)], input=json.dumps({"tool_name": "Edit", "agent_type": "ro-role", "cwd": str(p9), "tool_input": {"file_path": str(p9 / "src/a.rs")}}))
+        r_ask_block = run_py([sys.executable, str(HOOK_GUARD), "--lock", str(lk9)], input=json.dumps({"tool_name": "Edit", "agent_type": "ask-role", "cwd": str(p9), "tool_input": {"file_path": str(p9 / "src/a.rs")}}))
+        check(
+            r_ps_env.returncode == 2 and r_glob_env.returncode == 2 and r_grep_env.returncode == 2
+            and r_dotcred.returncode == 2 and r_corrupt.returncode == 2 and r_jq_safe.returncode == 0
+            and r_agent_type.returncode == 2 and r_ask_block.returncode == 2,
+            "P0-1 regresyonlari: PowerShell/.e?v/Grep/.credentials.json/bozuk-JSON/agent_type/ask_first bloklandi ve jq .data.key temiz gecti",
+            f"ps={r_ps_env.returncode}, glob={r_glob_env.returncode}, grep={r_grep_env.returncode}, cred={r_dotcred.returncode}, corrupt={r_corrupt.returncode}, jq={r_jq_safe.returncode}, at={r_agent_type.returncode}, ask={r_ask_block.returncode}"
+        )
+
+    # 10. MCP bozuk/batch girdi sonrasi hayatta kalma (-32700/-32600 + sonraki ping yaniti) + doc/typo xhigh yanlis tetiklememe
+    bad_then_ping = b'[{"jsonrpc":"2.0","id":1,"method":"ping"}]\n{"jsonrpc":"2.0","id":2,"method":"ping"}\n'
+    r_mcp_surv = subprocess.run([sys.executable, str(LINIX_MCP)], input=bad_then_ping, capture_output=True, timeout=10, env=UTF8_ENV)
+    r_typo = pf_mod.tool_recommend_model({"task": "kernel klasorundeki README yazim hatasi"})
+    check(
+        b"-32600" in r_mcp_surv.stdout and b'"id": 2' in r_mcp_surv.stdout and r_typo.get("effort") != "xhigh",
+        "MCP batch sonrasi hayatta kalip sonraki ping'e yanit verdi ve 'README yazim hatasi' xhigh tetiklemedi",
+        f"mcp={r_mcp_surv.stdout!r}, typo={r_typo.get('effort')}"
+    )
+
+
 if __name__ == "__main__":
     only_hooks = "--only-hooks" in sys.argv
     run_hook_tests()

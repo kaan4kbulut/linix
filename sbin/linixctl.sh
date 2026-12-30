@@ -16,7 +16,7 @@ resolve_python3() {
     if command -v "$cand" >/dev/null 2>&1; then
       local p
       p="$(command -v "$cand")"
-      if [[ "$p" != *"WindowsApps"* ]] && "$p" -c "import sys; assert sys.version_info >= (3, 8)" >/dev/null 2>&1; then
+      if [[ "$p" != *"WindowsApps"* ]] && "$p" -c "import sys; assert sys.version_info >= (3, 10)" >/dev/null 2>&1; then
         echo "$p"
         return 0
       fi
@@ -305,19 +305,19 @@ for mdir in sorted((root / "modules").iterdir()):
         errs.append(f"skills-lock.json SHA-256 uyusmazligi: {key}")
 
 lock_p = root / "system.lock.json"
-if lock_p.exists():
+if not lock_p.exists():
+    errs.append("Fail-closed: system.lock.json bulunamadi.")
+else:
     lobj = json.loads(lock_p.read_text(encoding="utf-8-sig"))
     if lobj.get("active_preset") != preset:
         errs.append(f"Sapma: system.toml={preset} ama system.lock.json={lobj.get('active_preset')}")
     locked = lobj.get("files") or {}
-    targets = [root / "system.toml"]
-    if (root / "mise.toml").exists():
-        targets.append(root / "mise.toml")
-    for sub in ("boot", "kernel", "etc", "ext", "harnesses", "modules", "pkg", "projects", "repos", "workflows"):
+    targets = [p for p in (root / "system.toml", root / "mise.toml", root / "linix", root / "linix.cmd") if p.exists()]
+    for sub in ("boot", "kernel", "etc", "ext", "harnesses", "modules", "pkg", "projects", "repos", "workflows", "sbin", "tests", ".github"):
         b = root / sub
         if b.exists():
             for f in sorted(b.rglob("*")):
-                if f.is_file() and not f.name.endswith(".local.toml") and not f.name.endswith(".tmp"):
+                if f.is_file() and "__pycache__" not in f.parts and not f.name.endswith((".local.toml", ".tmp", ".pyc")):
                     targets.append(f)
     seen = set()
     for f in targets:
@@ -337,7 +337,10 @@ if errs:
 PY
   fi
 
-  if command -v gitleaks >/dev/null 2>&1; then
+  if ! command -v gitleaks >/dev/null 2>&1; then
+    echo "HATA: Fail-closed — gitleaks kurulu degil; sir kapisi atlanamaz." >&2
+    errors=$((errors+1))
+  else
     gitleaks dir "$REPO_ROOT" --config "${REPO_ROOT}/.gitleaks.toml" --redact --no-banner --log-level error >/dev/null 2>&1 || {
       echo "HATA: Gitleaks sir bulgusu tespit etti!" >&2
       errors=$((errors+1))
@@ -669,7 +672,7 @@ roo_modes = []
 
 # 4a. Tum etkin modullerin becerileri (SKILL.md - Progressive Disclosure)
 for m in mods:
-    sk_raw = (root / "modules" / m / "SKILL.md").read_text(encoding="utf-8-sig").replace("\r\n", "\n")
+    sk_raw = (root / "modules" / m / "SKILL.md").read_text(encoding="utf-8-sig").replace("\r\n", "\n").replace("../../usr/", f"{repo_posix}/usr/")
     for sk_root in ("antigravity/skills", "claude/skills", "codex/skills"):
         sd = hdir / sk_root / f"linix-{m}"
         sd.mkdir(parents=True, exist_ok=True)
@@ -722,14 +725,13 @@ for af in sorted(core_agents_dir.glob("*.md")) if core_agents_dir.exists() else 
 (hdir / "roo-code" / ".roomodes").write_text(json.dumps({"customModes": roo_modes}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 # 5. system.lock.json & generation.json & current.json
-files, targets = {}, [root / "system.toml"]
-if (root / "mise.toml").exists():
-    targets.append(root / "mise.toml")
-for sub in ("boot", "kernel", "etc", "ext", "harnesses", "modules", "pkg", "projects", "repos", "workflows"):
+files = {}
+targets = [p for p in (root / "system.toml", root / "mise.toml", root / "linix", root / "linix.cmd") if p.exists()]
+for sub in ("boot", "kernel", "etc", "ext", "harnesses", "modules", "pkg", "projects", "repos", "workflows", "sbin", "tests", ".github"):
     b = root / sub
     if b.exists():
         for f in sorted(b.rglob("*")):
-            if f.is_file() and not f.name.endswith(".local.toml") and not f.name.endswith(".tmp"):
+            if f.is_file() and "__pycache__" not in f.parts and not f.name.endswith((".local.toml", ".tmp", ".pyc")):
                 targets.append(f)
 for f in sorted(targets, key=lambda x: x.relative_to(root).as_posix()):
     rel = f.relative_to(root).as_posix()
@@ -739,8 +741,13 @@ lock_txt = json.dumps({"schema_version":"3.1","system_name":"linix-computer","ge
 (root / "system.lock.json").write_text(lock_txt, encoding="utf-8", newline="\n")
 (gen_dir / "system.toml.snapshot").write_text((root / "system.toml").read_text(encoding="utf-8-sig"), encoding="utf-8", newline="\n")
 (gen_dir / "system.lock.snapshot.json").write_text(lock_txt, encoding="utf-8", newline="\n")
+import shutil as _sh, subprocess as _sp
 now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-(gen_dir / "generation.json").write_text(json.dumps({"generation_id":gen_id,"created_at":now,"preset":preset,"enabled_modules":mods,"active_mcp":active_mcp_names}, indent=2) + "\n", encoding="utf-8", newline="\n")
+_sha = _sp.run(["git", "-C", str(root), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+(gen_dir / "generation.json").write_text(json.dumps({"generation_id":gen_id,"git_commit":_sha,"created_at":now,"preset":preset,"enabled_modules":mods,"active_mcp":active_mcp_names}, indent=2) + "\n", encoding="utf-8", newline="\n")
+_all_gens = sorted([d for d in (root / "var" / "generations").glob("gen-*") if d.is_dir()])
+for _old_g in _all_gens[:-10]:
+    _sh.rmtree(_old_g, ignore_errors=True)
 if mode == "switch":
     cp = root / "var" / "generations" / "current.json"
     prev, hist = "", []
@@ -806,6 +813,7 @@ PY
     if [[ "$has_codex" -eq 1 ]]; then
       mkdir -p "${eff_home}/.codex"
       [[ -f "${eff_home}/.codex/AGENTS.md" ]] && cp -p "${eff_home}/.codex/AGENTS.md" "${bdir}/codex-AGENTS.md.bak" || true
+      [[ -f "${eff_home}/.codex/config.toml" ]] && cp -p "${eff_home}/.codex/config.toml" "${bdir}/codex-config.toml.bak" || true
       cp -f "${gen_dir}/harnesses/codex/AGENTS.md" "${eff_home}/.codex/AGENTS.md"
       if has_real_python3; then
         "$PY_BIN" - "${eff_home}/.codex/config.toml" "${gen_dir}/harnesses/codex/config.toml" <<'PY'
@@ -1487,13 +1495,22 @@ elif sub == "build":
     pre_g = (root / "ext" / "hooks" / "pre-tool-guard.py").as_posix()
     post_s = (root / "ext" / "hooks" / "post-tool-sensor.py").as_posix()
     lock_n = lock_f.as_posix()
-    (ai_dir / "hooks.json").write_text(json.dumps({
-        "scope": "project_local_only",
-        "hooks": {
-            "PreToolUse": [{"matcher": "Write|Edit|MultiEdit|Bash|Read", "hooks": [{"type": "command", "command": f'"{py_norm}" "{pre_g}" --lock "{lock_n}"'}]}],
-            "PostToolUse": [{"matcher": "Write|Edit|MultiEdit", "hooks": [{"type": "command", "command": f'"{py_norm}" "{post_s}" --lock "{lock_n}"'}]}],
-        },
-    }, indent=2) + "\n", encoding="utf-8", newline="\n")
+    hooks_payload = {
+        "PreToolUse": [{"matcher": "Write|Edit|MultiEdit|Bash|PowerShell|Grep|Glob|Read|mcp__.*", "hooks": [{"type": "command", "command": f'"{py_norm}" "{pre_g}" --lock "{lock_n}"', "onFailure": "block"}]}],
+        "PostToolUse": [{"matcher": "Write|Edit|MultiEdit", "hooks": [{"type": "command", "command": f'"{py_norm}" "{post_s}" --lock "{lock_n}"'}]}],
+    }
+    (ai_dir / "hooks.json").write_text(json.dumps({"scope": "project_local_only", "hooks": hooks_payload}, indent=2) + "\n", encoding="utf-8", newline="\n")
+    cl_set_dir = ai_dir.parent / ".claude"
+    cl_set_dir.mkdir(parents=True, exist_ok=True)
+    cl_set_p = cl_set_dir / "settings.json"
+    cl_set = json.loads(cl_set_p.read_text(encoding="utf-8-sig")) if cl_set_p.exists() else {}
+    cl_set["hooks"] = hooks_payload
+    perms = cl_set.setdefault("permissions", {})
+    deny = list(perms.get("deny") or [])
+    for pat in ("Read(.env*)", "Edit(.env*)", "Read(**/*.pem)", "Read(**/*.key)", "Read(**/.ssh/id_*)", "Read(**/credentials.json)", "Read(**/.credentials.json)"):
+        if pat not in deny: deny.append(pat)
+    perms["deny"] = deny
+    cl_set_p.write_text(json.dumps(cl_set, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
     (ai_dir / "automations.toml").write_text(
         f'# {MARKER}\n[automation]\nproject_id = "{pid}"\nsupervised_fullstack_flow = true\nworktree_branch_prefix = "{au.get("worktree_branch_prefix", "wt/" + pid)}"\nprotect_interactive_models = true\n',
@@ -1621,7 +1638,12 @@ if not dry:
     wt_abs.parent.mkdir(parents=True, exist_ok=True)
     wt_prefix = (ps.get("project") or {}).get("worktree_branch_prefix") or f"wt/{pid}"
     if not (wt_abs / ".git").exists():
-        subprocess.run(["git", "-C", str(repo_p), "worktree", "add", "-B", f"{wt_prefix}/{tid}", str(wt_abs), "HEAD"], check=True)
+        br_name = f"{wt_prefix}/{tid}"
+        br_ex = subprocess.run(["git", "-C", str(repo_p), "show-ref", "--verify", "--quiet", f"refs/heads/{br_name}"])
+        if br_ex.returncode == 0:
+            subprocess.run(["git", "-C", str(repo_p), "worktree", "add", str(wt_abs), br_name], check=True)
+        else:
+            subprocess.run(["git", "-C", str(repo_p), "worktree", "add", "-b", br_name, str(wt_abs), "HEAD"], check=True)
     wt_mat = True
 out = root / "var" / "run" / "automations" / f"{pid}-{tid}.local.json"
 out.parent.mkdir(parents=True, exist_ok=True)

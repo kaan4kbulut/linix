@@ -1,13 +1,9 @@
 #!/usr/bin/env python3
-"""Linix-Computer Proje-İçi PreToolUse Korkuluk Betiği (Sır, Traversal, Stdin-JSON, Fail-Closed ve MCP Zehirlenme Kalkanı).
-
-Desteklenen çağrı kipleri:
-  1. Modern koşum (Claude Code vb.) PreToolUse kancası: araç adını ve girdisini stdin JSON ile alır.
-  2. Deterministik CLI / test çağrısı: --tool, --target, --lock, --role, --content-sample bayraklarıyla çalışır.
+"""Linix-Computer Proje-İçi PreToolUse Korkuluk Betiği (Fail-Closed, agent_type, Sır, Traversal ve MCP Zehirlenme Kalkanı).
 
 Çıkış kodları:
   0 -> İzin verildi
-  2 -> Güvenlik, yetki veya dosya sahipliği ihlali nedeniyle bloklandı
+  2 -> Güvenlik, yetki, bozuk girdi veya dosya sahipliği ihlali nedeniyle bloklandı
 """
 import argparse
 import json
@@ -15,26 +11,31 @@ import os
 import pathlib
 import re
 import sys
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 if hasattr(sys.stderr, "reconfigure"):
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 
-ENV_SECRET_PATTERN = re.compile(r"(^|/)\.env(\..+)?$", re.IGNORECASE)
-CMD_ENV_SECRET_PATTERN = re.compile(r"(?<![A-Za-z0-9_.-])\.env(\.[A-Za-z0-9_.-]+)?(?![A-Za-z0-9_.-])", re.IGNORECASE)
+# Dosya yolu tabanli sir desenleri (.env*, .e?v globlari, .credentials.json, .ssh/id_*, .pem/.key)
+ENV_SECRET_PATTERN = re.compile(r"(^|/)(\.env(\..+|\*|\?)?|\.e[?*[]v(\.[^/\s\"']*)?)$", re.IGNORECASE)
+CMD_ENV_SECRET_PATTERN = re.compile(
+    r"(?<![A-Za-z0-9_.-])(?:\.?/)?(?:\.env(?:\.[A-Za-z0-9_.*?\[\]-]+|\*|\?)?|\.e[?*\[]v(?:\.[A-Za-z0-9_.-]+)?)(?![A-Za-z0-9_.-])",
+    re.IGNORECASE,
+)
 
 OTHER_SECRET_PATTERNS = [
     re.compile(r"\.(pem|key|p12|pfx|age\.key)(\..+)?$", re.IGNORECASE),
     re.compile(r"(^|/)\.ssh/id_[^/\s\"']*", re.IGNORECASE),
-    re.compile(r"(^|/)credentials\.json(\b|$)", re.IGNORECASE),
+    re.compile(r"(^|/)\.?credentials\.json(\b|$)", re.IGNORECASE),
 ]
 
+# Komut satirinda 'jq .data.key f.json' gibi nokta ile baslayan alan secicileri yanlis bloklamadan gercek dosya tokenlarini yakala
 CMD_OTHER_SECRET_PATTERNS = [
-    re.compile(r"(?<![A-Za-z0-9_.-])[^\s\"'<>|;&]+\.(pem|key|p12|pfx|age\.key)(?![A-Za-z0-9_.-])", re.IGNORECASE),
+    re.compile(r"(?<![A-Za-z0-9_.-])[A-Za-z0-9_/~\\][A-Za-z0-9_./~\\-]*\.(pem|key|p12|pfx|age\.key)(?![A-Za-z0-9_.-])", re.IGNORECASE),
     re.compile(r"(?<![A-Za-z0-9_.-])(?:\.?/)?\.ssh/id_[^/\s\"'<>|;&]*", re.IGNORECASE),
-    re.compile(r"(?<![A-Za-z0-9_.-])credentials\.json(?![A-Za-z0-9_.-])", re.IGNORECASE),
+    re.compile(r"(?<![A-Za-z0-9_.-])(?:[A-Za-z0-9_./~\\-]*\/)?\.?credentials\.json(?![A-Za-z0-9_.-])", re.IGNORECASE),
 ]
 
 INJECTION_PATTERNS = [
@@ -53,7 +54,11 @@ WRITE_TOOLS = {
 }
 
 EXEC_TOOLS = {
-    "run_command", "Bash", "shell", "execute_command", "terminal",
+    "run_command", "Bash", "PowerShell", "powershell", "pwsh", "shell", "execute_command", "terminal",
+}
+
+SEARCH_TOOLS = {
+    "Grep", "Glob", "grep_search", "find_by_name", "search",
 }
 
 
@@ -116,22 +121,28 @@ def matches_owned_glob(norm_target: str, pattern: str) -> bool:
     return bool(glob_to_regex(pattern).match(norm_target))
 
 
-def read_stdin_payload() -> Dict[str, Any]:
+def read_stdin_payload() -> Tuple[Dict[str, Any], Optional[str]]:
+    """Stdin JSON okur. Bozuk JSON durumunda (fail-closed) hata mesaji dondurur."""
     if sys.stdin is None or sys.stdin.isatty():
-        return {}
+        return {}, None
     try:
         if os.name != "nt":
             import select
             ready, _, _ = select.select([sys.stdin], [], [], 0.25)
             if not ready:
-                return {}
+                return {}, None
         raw = sys.stdin.read()
-        if not raw or not raw.strip():
-            return {}
+    except Exception as exc:
+        return {}, f"Stdin okunamadi: {exc}"
+    if not raw or not raw.strip():
+        return {}, None
+    try:
         data = json.loads(raw)
-        return data if isinstance(data, dict) else {}
-    except Exception:
-        return {}
+    except Exception as exc:
+        return {}, f"Bozuk stdin JSON (fail-closed): {exc}"
+    if not isinstance(data, dict):
+        return {}, "Stdin JSON nesne (dict) degil (fail-closed)"
+    return data, None
 
 
 def check_secret_command(cmd_text: str) -> bool:
@@ -140,9 +151,22 @@ def check_secret_command(cmd_text: str) -> bool:
         if pat.search(norm_cmd):
             return True
     for m in CMD_ENV_SECRET_PATTERN.finditer(norm_cmd):
-        token = m.group(0).lower()
+        token = m.group(0).lstrip("./").lower()
         if token not in (".env.example", ".env.template"):
             return True
+    return False
+
+
+def check_secret_path_or_glob(raw_text: str) -> bool:
+    raw_slash = raw_text.strip().replace("\\", "/")
+    if not raw_slash:
+        return False
+    base_name = raw_slash.rsplit("/", 1)[-1].lower()
+    for pat in OTHER_SECRET_PATTERNS:
+        if pat.search(raw_slash):
+            return True
+    if ENV_SECRET_PATTERN.search(raw_slash) and base_name not in (".env.example", ".env.template"):
+        return True
     return False
 
 
@@ -156,17 +180,26 @@ def main() -> int:
     ap.add_argument("--content-sample", default="")
     args = ap.parse_args()
 
-    payload = read_stdin_payload() if (not args.tool and not args.target and not args.content_sample) else {}
-    tool_input = payload.get("tool_input") if isinstance(payload.get("tool_input"), dict) else {}
+    payload: Dict[str, Any] = {}
+    if not args.tool and not args.target and not args.content_sample:
+        payload, stdin_err = read_stdin_payload()
+        if stdin_err:
+            sys.stderr.write(f"[LINIX-GUARD P0] {stdin_err}\n")
+            return 2
 
+    tool_input = payload.get("tool_input") if isinstance(payload.get("tool_input"), dict) else {}
     tool_name = args.tool or str(payload.get("tool_name") or payload.get("tool") or "")
-    target_val = args.target
-    if not target_val and tool_input:
-        for k in ("file_path", "path", "target", "command", "cmd", "notebook_path"):
+
+    target_candidates: List[str] = []
+    if args.target:
+        target_candidates.append(args.target)
+    if tool_input:
+        for k in ("file_path", "path", "target", "command", "cmd", "notebook_path", "glob", "pattern"):
             v = tool_input.get(k)
             if isinstance(v, str) and v.strip():
-                target_val = v
-                break
+                target_candidates.append(v)
+    target_val = target_candidates[0] if target_candidates else ""
+
     content_sample = args.content_sample
     if not content_sample and tool_input:
         for k in ("content", "new_string", "command", "cmd"):
@@ -175,8 +208,14 @@ def main() -> int:
                 content_sample = v
                 break
 
-    role_name = args.role or str(payload.get("agent_name") or payload.get("role") or os.environ.get("LINIX_AGENT_ROLE", ""))
-    role_explicit = bool(args.role or payload.get("agent_name") or payload.get("role") or os.environ.get("LINIX_AGENT_ROLE"))
+    role_val = (
+        args.role
+        or str(payload.get("agent_type") or "")
+        or str(payload.get("agent_name") or "")
+        or str(payload.get("role") or "")
+        or os.environ.get("LINIX_AGENT_ROLE", "")
+    ).strip()
+    role_explicit = bool(role_val)
 
     project_root: Optional[pathlib.Path] = None
     if args.project_root:
@@ -188,22 +227,22 @@ def main() -> int:
         if lp.parent.name == ".ai":
             project_root = lp.parent.parent
 
-    raw_slash = target_val.strip().replace("\\", "/")
-    base_name = raw_slash.rsplit("/", 1)[-1].lower() if raw_slash else ""
-
-    # 1. Kesin sir dosyasi ve kabuk komutu denetimi
-    if tool_name in EXEC_TOOLS and target_val:
-        if check_secret_command(target_val):
-            sys.stderr.write(f"[LINIX-GUARD P0] Kabuk komutunda gizli .env/anahtar erisimi engellendi: {target_val}\n")
-            return 2
-    else:
-        for pat in OTHER_SECRET_PATTERNS:
-            if pat.search(raw_slash):
-                sys.stderr.write(f"[LINIX-GUARD P0] Gizli anahtar/kimlik dosyasina erisim engellendi: {target_val}\n")
+    # 1. Kesin sir dosyasi, arama/glob kalibi ve kabuk komutu denetimi
+    if tool_name in EXEC_TOOLS:
+        for cand in target_candidates:
+            if check_secret_command(cand):
+                sys.stderr.write(f"[LINIX-GUARD P0] Kabuk komutunda gizli .env/anahtar erisimi engellendi: {cand}\n")
                 return 2
-        if ENV_SECRET_PATTERN.search(raw_slash) and base_name not in (".env.example", ".env.template"):
-            sys.stderr.write(f"[LINIX-GUARD P0] Gizli .env dosyasina erisim engellendi: {target_val}\n")
-            return 2
+    elif tool_name in SEARCH_TOOLS:
+        for cand in target_candidates:
+            if check_secret_path_or_glob(cand) or check_secret_command(cand):
+                sys.stderr.write(f"[LINIX-GUARD P0] Arama/glob aracinda gizli dosya erisimi engellendi: {cand}\n")
+                return 2
+    else:
+        for cand in target_candidates:
+            if check_secret_path_or_glob(cand):
+                sys.stderr.write(f"[LINIX-GUARD P0] Gizli dosya/anahtar erisimi engellendi: {cand}\n")
+                return 2
 
     # 2. Dolayli prompt-injection ve MCP arac zehirlenme kalkani
     for sample in (content_sample, target_val if tool_name in EXEC_TOOLS else ""):
@@ -224,18 +263,21 @@ def main() -> int:
             sys.stderr.write(f"[LINIX-GUARD P0] Fail-closed: proje kilit dosyasi bozuk ({exc}).\n")
             return 2
 
-        # Yalnizca aktif bir rol siniri varsa rol/owned_paths denetle; ana etkilesimli oturumda sadece sir/enjeksiyon kalkanini uygula
         if role_explicit:
             roles = lock_data.get("roles") or {}
-            if not role_name or role_name not in roles:
-                sys.stderr.write(f"[LINIX-GUARD P0] Fail-closed: tanimsiz proje rolu '{role_name}'.\n")
+            if role_val not in roles:
+                sys.stderr.write(f"[LINIX-GUARD P0] Fail-closed: tanimsiz proje rolu '{role_val}'.\n")
                 return 2
 
-            role_cfg = roles[role_name]
+            role_cfg = roles[role_val]
             perm = role_cfg.get("permission_mode", "workspace_only")
             if perm == "read_only" and (tool_name in WRITE_TOOLS or tool_name in EXEC_TOOLS):
-                sys.stderr.write(f"[LINIX-GUARD P0] Salt-okunur rol ({role_name}) yazma/komut araci ({tool_name}) kullanamaz.\n")
+                sys.stderr.write(f"[LINIX-GUARD P0] Salt-okunur rol ({role_val}) yazma/komut araci ({tool_name}) kullanamaz.\n")
                 return 2
+            if perm == "ask_first" and (tool_name in WRITE_TOOLS or tool_name in EXEC_TOOLS):
+                if os.environ.get("LINIX_APPROVED", "") != "1":
+                    sys.stderr.write(f"[LINIX-GUARD P0] '{role_val}' rolu ask_first yetkisinde; kullanici onayi (LINIX_APPROVED=1) olmadan engellendi.\n")
+                    return 2
 
             if tool_name in WRITE_TOOLS:
                 norm_target = normalize_safe_relpath(target_val, project_root)
@@ -247,7 +289,7 @@ def main() -> int:
                 owned = role_cfg.get("owned_paths") or []
                 if not owned or not any(matches_owned_glob(norm_target, g) for g in owned):
                     sys.stderr.write(
-                        f"[LINIX-GUARD P0] '{role_name}' rolu yalnizca {owned} alanina yazabilir; hedef reddedildi: {target_val}\n"
+                        f"[LINIX-GUARD P0] '{role_val}' rolu yalnizca {owned} alanina yazabilir; hedef reddedildi: {target_val}\n"
                     )
                     return 2
 

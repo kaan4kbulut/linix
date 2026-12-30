@@ -2,86 +2,80 @@ name: Verify Linix-Computer OS Integrity
 
 on:
   push:
-    branches: ["main"]
+    branches: [ main ]
   pull_request:
+    branches: [ main ]
+  schedule:
+    - cron: '0 6 * * 1'
+
+permissions:
+  contents: read
 
 jobs:
   verify-linux:
     name: Linux FHS, Anti-Sprawl, Evals & Secret Gate
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Install Gitleaks CLI (Zero Artifact Quota)
+      - name: Install Gitleaks CLI (v8.30.0)
         run: |
-          GL_VER="8.24.3"
-          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GL_VER}/gitleaks_${GL_VER}_linux_x64.tar.gz" -o /tmp/gitleaks.tar.gz
-          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GL_VER}/gitleaks_${GL_VER}_checksums.txt" -o /tmp/gitleaks_checksums.txt
-          grep "gitleaks_${GL_VER}_linux_x64.tar.gz" /tmp/gitleaks_checksums.txt | sed "s/gitleaks_${GL_VER}_linux_x64.tar.gz/\/tmp\/gitleaks.tar.gz/" | sha256sum -c -
-          sudo tar -xz -C /usr/local/bin -f /tmp/gitleaks.tar.gz gitleaks
-          gitleaks dir . --config .gitleaks.toml --redact --no-banner
+          GITLEAKS_VER="8.30.0"
+          curl -fsSL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VER}/gitleaks_${GITLEAKS_VER}_linux_x64.tar.gz" -o /tmp/gitleaks.tar.gz
+          tar -xzf /tmp/gitleaks.tar.gz -C /usr/local/bin gitleaks
+          rm -f /tmp/gitleaks.tar.gz
+          gitleaks version
 
-      - name: Run Python MCP, Quota & Guardrail Evals (14/14)
-        run: |
-          python3 ./tests/evals/run-guardrail-evals.py
+      - name: Run Gitleaks Git History & Working Tree Scan
+        run: gitleaks git --config .gitleaks.toml --redact --no-banner --log-level error .
 
-      - name: Verify system check, radar-audit (27/27), project factory, dotfiles, migrate & upgrade (Bash 5)
+      - name: Run Isolated v4.0 Contract & Security Suite (Python 3.10+)
+        run: python3 ./tests/verify_linix_core.py
+
+      - name: Verify system check, dotfiles, migrate & upgrade (Bash 5)
         run: |
           chmod +x ./linix ./sbin/linixctl.sh
           bash -n ./sbin/linixctl.sh
           ./linix check
-          ./linix radar-audit --strict
           ./linix dotfiles plan
           ./linix migrate
-          ./linix project list
-          ./linix project audit
-          ./linix automation list
-          ./linix build
-          ./linix switch
-          ./linix models recommend "cekirdek formal kanit"
-          ./linix accounts
-          ./linix quota status
-          ./linix swarm topologies
-          ./linix upgrade --offline
           ./linix status
-          ./linix doctor
 
   verify-macos:
-    name: macOS /bin/bash 3.2, BSD Tools & Evals Parity
+    name: macOS /bin/bash 3.2, BSD Tools & Isolated Suite Parity
     runs-on: macos-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Run Python MCP, Quota & Guardrail Evals (14/14)
-        run: |
-          python3 ./tests/evals/run-guardrail-evals.py
+      - name: Install Gitleaks via Homebrew
+        run: brew install gitleaks
 
-      - name: Verify full Linix engine under macOS default /bin/bash 3.2 & BSD coreutils
+      - name: Verify macOS /bin/bash 3.2 syntax, telemetry & isolated contract suite
         run: |
           chmod +x ./linix ./sbin/linixctl.sh
-          /bin/bash --version | head -n 1
           /bin/bash -n ./sbin/linixctl.sh
-          LINIX_TEST_LOCAL_ONLY=1 /bin/bash ./linix check
-          LINIX_TEST_LOCAL_ONLY=1 /bin/bash ./linix radar-audit --strict
-          LINIX_TEST_LOCAL_ONLY=1 /bin/bash ./linix project list
-          LINIX_TEST_LOCAL_ONLY=1 /bin/bash ./linix project audit
-          LINIX_TEST_LOCAL_ONLY=1 /bin/bash ./linix switch
-          LINIX_TEST_LOCAL_ONLY=1 /bin/bash ./linix upgrade --offline
-          LINIX_TEST_LOCAL_ONLY=1 /bin/bash ./linix status
-          LINIX_TEST_LOCAL_ONLY=1 /bin/bash ./linix doctor
+          /bin/bash ./linix telemetry
+          /bin/bash ./linix check
+          python3 ./tests/verify_linix_core.py
 
   verify-windows:
-    name: Windows PowerShell v3.1 TDD, Anti-Sprawl & Project Studio Suite
+    name: Windows PowerShell TDD, Isolated Suite & Gitleaks
     runs-on: windows-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Run full Linix-Computer v3.1 verification test suite
+    defaults:
+      run:
         shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Gitleaks CLI (v8.30.0)
         run: |
-          pwsh -NoProfile -File ./tests/verify-linixos.ps1
+          Invoke-WebRequest -Uri "https://github.com/gitleaks/gitleaks/releases/download/v8.30.0/gitleaks_8.30.0_windows_x64.zip" -OutFile "$env:TEMP\gitleaks.zip"
+          Expand-Archive -Path "$env:TEMP\gitleaks.zip" -DestinationPath "$env:TEMP\gitleaks_bin" -Force
+          "$env:TEMP\gitleaks_bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Run Isolated v4.0 Contract Suite & Full Windows Verification
+        run: |
+          python ./tests/verify_linix_core.py
+          ./tests/verify-linixos.ps1

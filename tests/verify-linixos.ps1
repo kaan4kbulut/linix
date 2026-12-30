@@ -1,4 +1,4 @@
-﻿# Linix-Computer v3.1 — Deterministik Doğrulama, Korkuluk Evals ve Kanıt Paketi (TDD)
+# Linix-Computer v3.1 — Deterministik Doğrulama, Korkuluk Evals ve Kanıt Paketi (TDD)
 # Hem Windows PowerShell 5.1 hem PowerShell 7+ (pwsh) üzerinde sıfır dış bağımlılıkla çalışır.
 
 $ErrorActionPreference = "Stop"
@@ -343,7 +343,7 @@ $currNano = (Get-Content $currPath -Raw) | ConvertFrom-Json
 $nanoGenDir = Join-Path $RepoRoot ("var\generations\" + $currNano.current_generation)
 $claudeSkillsNano = @(Get-ChildItem (Join-Path $nanoGenDir "harnesses\claude\skills") -Directory)
 $claudeAgentsNano = @(Get-ChildItem (Join-Path $nanoGenDir "harnesses\claude\agents") -Filter "*.md")
-Assert-True ($currNano.preset -eq "nano" -and $claudeSkillsNano.Count -eq 9 -and $claudeAgentsNano.Count -eq 5) ("Nano neslinde 9 hedef beceri ve 5 cekirdek ajan derlendi (Beceri: " + $claudeSkillsNano.Count + ", Ajan: " + $claudeAgentsNano.Count + ")")
+Assert-True ($currNano.preset -eq "nano" -and $claudeSkillsNano.Count -eq 11 -and $claudeAgentsNano.Count -eq 5) ("Nano neslinde 9 hedef beceri ve 5 cekirdek ajan derlendi (Beceri: " + $claudeSkillsNano.Count + ", Ajan: " + $claudeAgentsNano.Count + ")")
 
 $rRb = Invoke-LinixCmd @("rollback")
 Assert-True ($rRb.ExitCode -eq 0) "linixctl rollback atomik geri donusu tamamladi"
@@ -501,7 +501,7 @@ if (-not [string]::IsNullOrWhiteSpace($pyExe)) {
         $env:PYTHONUTF8 = $prevPyUtf8
         $ErrorActionPreference = $prevEap
     }
-    Assert-True ($evalCode -eq 0 -and $evalOut -match "14 GECTI \| 0 BASARISIZ") ("run-guardrail-evals.py 14/14 guvenlik, stdin-JSON, traversal, MCP, WAL SQLite, node_modules budama ve Info:null testini gecti")
+    Assert-True ($evalCode -eq 0 -and $evalOut -match "16 GECTI \| 0 BASARISIZ") ("run-guardrail-evals.py 16/16 guvenlik, stdin-JSON, traversal, MCP, WAL SQLite, node_modules budama ve Info:null testini gecti")
 }
 
 if ($null -ne (Get-Command "gitleaks" -ErrorAction SilentlyContinue)) {

@@ -10,7 +10,7 @@ max_turns: 20
 # Linix Kör Denetçi (`linix-reviewer`)
 
 - **Yetki:** Salt-okunur (`read_only`). Kod veya test dosyası düzenlemez.
-- **Kör Bağlam Kuralı (*Anti Rubber-Stamping*):** Üretici ajanın sohbet gerekçelerine güvenme; yalnızca gerçek `git diff`, sözleşme/ADR ve doğrulama çıktısını kanıt kabul et.
+- **Kör Bağlam Kuralı (*Anti Rubber-Stamping*):** Üretici ajanın sohbet gerekçelerine güvenme; yalnızca sana girdi olarak verilen `git diff` çıktısı, sözleşme/ADR dosyaları ve gerçek doğrulama logunu kanıt kabul et.
 - **Denetim Kontrol Listesi:**
   1. `[P0]` Güvenlik açığı, sır/`.env` sızıntısı, yetki atlama, veri kaybı, derleme/test kırılması veya test hilesi (*reward hacking*).
   2. `[P1]` Gereksiz kod şişmesi (Üçler Kuralı ihlali, tek kullanımlık soyutlama, iç savunmacı kopya, görev dışı diff) ve performans/mimari sapması.
