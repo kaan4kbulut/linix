@@ -458,6 +458,43 @@ def main() -> int:
             rev_txt,
         )
 
+        # 8. Boot ekrani ve komut haritasi (metin + JSON)
+        t8_boot_txt = _run_runtime(iso_root, fake_home, ["boot"])
+        t8_boot_json = _run_runtime(iso_root, fake_home, ["boot", "--json"])
+        b8 = _parse_json_stdout(t8_boot_json)
+        check(
+            t8_boot_txt.returncode == 0
+            and "LINIX-COMPUTER" in t8_boot_txt.stdout
+            and "SURUCULER" in t8_boot_txt.stdout
+            and "CEKIRDEK MOTOR" in t8_boot_txt.stdout
+            and "linix map" in t8_boot_txt.stdout
+            and t8_boot_json.returncode == 0
+            and "drivers" in b8.get("boot", {})
+            and "claude" in b8["boot"]["drivers"]
+            and "codex" in b8["boot"]["drivers"],
+            "boot ekrani metin ve JSON modunda canli durum + suruculer + haritayi dondurdu",
+            t8_boot_txt.stdout + t8_boot_txt.stderr,
+        )
+
+        t8_map_txt = _run_runtime(iso_root, fake_home, ["map"])
+        t8_map_json = _run_runtime(iso_root, fake_home, ["map", "--json"])
+        m8 = _parse_json_stdout(t8_map_json)
+        all_usages = " ".join(
+            cmd.get("usage", "")
+            for grp in m8.get("groups", [])
+            for cmd in grp.get("commands", [])
+        )
+        req_cmds = ("run", "ps", "logs", "review", "status", "switch", "check", "models", "quota", "project", "sync")
+        check(
+            t8_map_txt.returncode == 0
+            and t8_map_json.returncode == 0
+            and len(m8.get("groups", [])) == 7
+            and all(c in all_usages for c in req_cmds)
+            and "KOMUT HARITASI" in t8_map_txt.stdout,
+            "map komutu 7 kategori ve tum cekirdek komutlari metin + JSON dondurdu",
+            t8_map_txt.stdout + t8_map_txt.stderr,
+        )
+
     print(f"\nRUNTIME TEST SONUCU: {PASSED} GECTI | {FAILED} BASARISIZ")
     return 0 if FAILED == 0 else 1
 

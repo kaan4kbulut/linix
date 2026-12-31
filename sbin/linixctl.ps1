@@ -3,6 +3,8 @@
     linixctl.ps1 — Linix-Computer v3.1 Deklaratif Bilgi, FHS Ağaç Tertibi ve Proje Stüdyosu Motoru
 .DESCRIPTION
     Komutlar:
+      boot [--json]                  -> Bilgisayar açılış ekranı (canlı durum + sürücüler + komut haritası)
+      map | help | h | ? [--json]    -> Komut haritası kısayolu
       status                         -> Aktif nesil, ölçek profili, 27 modül, hafıza ve Git özeti
       telemetry                      -> Canlı tarih/saat, cihaz kimliği, CPU/RAM/Disk/GPU/termal öz-farkındalık (/proc)
       doctor                         -> Donanım, OS, yapay zekâ motorları ve araç zinciri hazırlık denetimi
@@ -36,7 +38,7 @@
 #>
 param(
     [Parameter(Position = 0)]
-    [string]$Command = "status",
+    [string]$Command = "boot",
     [string]$Preset = "",
     [string]$Target = "all",
     [string]$Message = "",
@@ -3126,6 +3128,8 @@ function Invoke-Sync([string]$CommitMsg, [switch]$SkipPush) {
 }
 
 switch ($Command.ToLowerInvariant()) {
+    "boot"        { Invoke-LinixRuntime -SubCmd "boot" -RuntimeArgs $RuntimeRawArgs }
+    { $_ -in @("map", "help", "h", "?", "-h", "--help") } { Invoke-LinixRuntime -SubCmd "map" -RuntimeArgs $RuntimeRawArgs }
     "telemetry"   { Invoke-Telemetry | Out-Null }
     "status"      { Show-Status }
     "doctor"      { Invoke-Doctor }
@@ -3165,7 +3169,7 @@ switch ($Command.ToLowerInvariant()) {
     "logs"        { Invoke-LinixRuntime -SubCmd "logs" -RuntimeArgs $RuntimeRawArgs }
     "review"      { Invoke-LinixRuntime -SubCmd "review" -RuntimeArgs $RuntimeRawArgs }
     default {
-        Write-Host "Kullanim: ./linix <status | telemetry | doctor | check | build | switch | rollback | models | accounts | login | quota | project | automation | swarm | dotfiles | migrate | plan | apply | capture | learn | radar | radar-audit | experiment | upgrade | mount | sync | run | ps | logs | review>" -ForegroundColor Yellow
+        Write-Host "Kullanim: ./linix <boot | map | h | help | ? | status | telemetry | doctor | check | build | switch | rollback | models | accounts | login | quota | project | automation | swarm | dotfiles | migrate | plan | apply | capture | learn | radar | radar-audit | experiment | upgrade | mount | sync | run | ps | logs | review>" -ForegroundColor Yellow
         exit 1
     }
 }

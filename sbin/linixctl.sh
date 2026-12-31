@@ -8,7 +8,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
-CMD="${1:-status}"
+CMD="${1:-boot}"
 shift || true
 
 resolve_python3() {
@@ -1678,6 +1678,8 @@ cmd_runtime() {
 }
 
 case "$CMD" in
+  boot)        cmd_runtime "boot" "$@" ;;
+  map|help|h|\?|-h|--help) cmd_runtime "map" "$@" ;;
   status)      cmd_status ;;
   telemetry)   cmd_telemetry 0 ;;
   doctor)      cmd_doctor ;;
@@ -1751,7 +1753,7 @@ EOF
     fi
     ;;
   *)
-    echo "Kullanim: ./linix <status | telemetry | doctor | check | build | switch | models | accounts | login | quota | project | automation | swarm | dotfiles | migrate | plan | capture | learn | radar | radar-audit | experiment | upgrade | sync | run | ps | logs | review>" >&2
+    echo "Kullanim: ./linix <boot | map | h | help | ? | status | telemetry | doctor | check | build | switch | models | accounts | login | quota | project | automation | swarm | dotfiles | migrate | plan | capture | learn | radar | radar-audit | experiment | upgrade | sync | run | ps | logs | review>" >&2
     exit 1
     ;;
 esac

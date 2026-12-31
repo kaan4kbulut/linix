@@ -77,6 +77,78 @@ LOG_FILE_MAP = {
     "review": "review.md",
 }
 
+COMMAND_MAP_SHORTCUTS = ("linix map", "linix h", "linix help", "linix ?")
+
+COMMAND_MAP: tuple[dict[str, Any], ...] = (
+    {
+        "title": "CEKIRDEK MOTOR & AJAN KOSUMU",
+        "commands": (
+            ("linix run \"<gorev>\" [--driver ...] [--review]", "Yonetilen AI gorev kosumu (worktree, kapi, failover, kor denetim)"),
+            ("linix ps [--json]", "Son cekirdek kosumlarini ve kapi durumlarini listeler"),
+            ("linix logs <run_id> [--file ...]", "Kosum kaydi (transcript|prompt|diff|gates|manifest|review)"),
+            ("linix review <run_id>", "Kayitli diff.patch uzerinde bagimsiz kor denetci calistirir"),
+        ),
+    },
+    {
+        "title": "SISTEM ACILISI, SAGLIK & TELEMETRI",
+        "commands": (
+            ("linix  /  linix boot [--json]", "Bilgisayar acilis ekrani (canli durum + suruculer + komut haritasi)"),
+            ("linix map  /  linix h  /  linix ?", "Komut haritasi kisayolu (--json destekli)"),
+            ("linix status", "Aktif nesil, olcek profili, 27 modul, hafiza ve Git ozeti"),
+            ("linix telemetry", "Canli saat/tarih, cihaz kimligi, CPU/RAM/Disk/GPU (/proc)"),
+            ("linix doctor", "Donanim, OS, AI suruculeri ve arac zinciri hazirlik denetimi"),
+            ("linix check", "Anti-Sprawl, 10 yasa, 27 modul, skills-lock, SHA-256 ve gitleaks"),
+        ),
+    },
+    {
+        "title": "NESIL & SISTEM DERLEME (NIXOS-TARZI)",
+        "commands": (
+            ("linix build [--preset <ad>]", "Yeni atomik nesil (gen-NNNN) ve 15 ajan surucusu derler"),
+            ("linix switch [--preset <ad>] [--global]", "Yeni nesil derler ve etkinlestirir (--dry-run onizleme)"),
+            ("linix rollback", "Atomik olarak bir onceki saglam nesle geri doner"),
+            ("linix upgrade [--offline] [--global]", "GitHub cekme + migrate + radar-audit + switch"),
+            ("linix migrate", "Surum sema gecislerini (sbin/migrations/) idempotent uygular"),
+        ),
+    },
+    {
+        "title": "MODEL, HESAP & KOTA YONETIMI",
+        "commands": (
+            ("linix models [list|sync|recommend|set]", "Model/efor yonlendirme ve benchmark senkronizasyonu"),
+            ("linix accounts", "Sifir-sir AI CLI, ortam anahtari (Var/Yok) ve oturum kesfi"),
+            ("linix login <saglayici>", "Saglayicinin resmi OAuth/CLI oturum acma akisini baslatir"),
+            ("linix quota [status|hit|reset]", "Yerel token muhasebesi, 429 soguma sayaci ve selale"),
+        ),
+    },
+    {
+        "title": "PROJE STUDYOSU, SURU & OTOMASYON",
+        "commands": (
+            ("linix project [list|init|audit|build|capture]", "/projects/ agaci, owned_paths denetimi ve .ai/ derleyici"),
+            ("linix swarm [topologies|init|status|post|close]", "Karatahta (BOARD.md) + worktree cok-ajanli suru orkestratoru"),
+            ("linix automation [list|run]", "Rutin bakim ve hibrit denetimli gorev dalgasi"),
+            ("linix mount [<ad> <yol> <profil>]", "mnt/projects.toml proje baglamalari (Windows/PS1)"),
+        ),
+    },
+    {
+        "title": "MAKINE & DOTFILES UZLASTIRMA",
+        "commands": (
+            ("linix plan", "Kaynak kod (apps.toml + catalog.toml) ile canli makine farki"),
+            ("linix apply [--target ...] [--yes]", "Fark raporundaki eksikleri onayli olarak kurar (Windows/PS1)"),
+            ("linix capture", "Canli makinedeki yeni kardes repolari tarayip onerir"),
+            ("linix dotfiles [plan]", "etc/dotfiles/ gelistirici sablonlari fark raporu"),
+        ),
+    },
+    {
+        "title": "HAFIZA, AR-GE, RADAR & SENKRONIZASYON",
+        "commands": (
+            ("linix learn \"<baslik>\" \"<not>\"", "var/memory/lessons.md kalici muhendislik dersi ekler"),
+            ("linix experiment \"<hip>\" \"<GECTI|RED>\" \"<kanit>\"", "var/memory/experiments.md deney kaydi ekler"),
+            ("linix radar \"<tek>\" \"<halka>\" \"<ozet>\"", "Teknoloji radarina tarihli kesif ekler"),
+            ("linix radar-audit [--strict]", "Radar TOML semasi, 180 gun vade ve 27/27 kapsam denetimi"),
+            ("linix sync [--message \"...\"] [--no-push]", "check + gitleaks sonrasi commit ve GitHub yedegi"),
+        ),
+    },
+)
+
 MODULE_KEYWORDS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("70-sec-verification-redblue", ("güvenlik", "guvenlik", "security", "secret", "sır", "gitleaks", "redteam", "pentest", "tla+", "kani")),
     ("62-ai-agent-harness-swarm", ("ajan", "agent", "swarm", "mcp", "hook", "harness", "koşum", "orchestrat")),
@@ -901,9 +973,182 @@ def cmd_review(args: argparse.Namespace) -> int:
     return 0 if review_result["status"] == "ok" else 1
 
 
+def _read_boot_snapshot() -> dict[str, Any]:
+    version = "unknown"
+    preset = "default"
+    sys_toml = REPO_ROOT / "system.toml"
+    if sys_toml.exists():
+        try:
+            sys_cfg = read_linix_toml(sys_toml)
+            if isinstance(sys_cfg.get("version"), str):
+                version = sys_cfg["version"]
+            elif isinstance(sys_cfg.get("system"), dict):
+                version = str(sys_cfg["system"].get("version") or version)
+                preset = str(sys_cfg["system"].get("preset") or preset)
+            if isinstance(sys_cfg.get("profile"), dict) and sys_cfg["profile"].get("preset"):
+                preset = str(sys_cfg["profile"]["preset"])
+            elif isinstance(sys_cfg.get("preset"), str):
+                preset = sys_cfg["preset"]
+        except Exception:
+            pass
+
+    generation = "-"
+    modules_count = 0
+    current_json = REPO_ROOT / "var" / "generations" / "current.json"
+    if current_json.exists():
+        try:
+            cur = json.loads(current_json.read_text(encoding="utf-8-sig"))
+            generation = str(cur.get("current_generation") or cur.get("generation") or cur.get("id") or "-")
+            if cur.get("preset"):
+                preset = str(cur["preset"])
+            if isinstance(cur.get("module_count"), int):
+                modules_count = cur["module_count"]
+            elif isinstance(cur.get("enabled_modules"), list):
+                modules_count = len(cur["enabled_modules"])
+            elif isinstance(cur.get("modules"), list):
+                modules_count = len(cur["modules"])
+        except Exception:
+            pass
+
+    agents_dir = REPO_ROOT / "etc" / "agents"
+    agents_count = len(list(agents_dir.glob("*.md"))) if agents_dir.exists() else 0
+    modules_dir = REPO_ROOT / "modules"
+    skills_count = len(list(modules_dir.glob("*/SKILL.md"))) if modules_dir.exists() else 0
+    if modules_count == 0:
+        modules_count = skills_count
+
+    runs_count = 0
+    if RUNS_DIR.exists():
+        runs_count = sum(1 for p in RUNS_DIR.iterdir() if p.is_dir() and (p / "manifest.json").exists())
+
+    hostname = platform.node() or "local"
+    os_label = f"{platform.system()} {platform.release()}".strip()
+    ram_label = ""
+    timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
+    if TELEMETRY_FILE.exists():
+        try:
+            tel = json.loads(TELEMETRY_FILE.read_text(encoding="utf-8-sig"))
+            host_info = tel.get("host")
+            if isinstance(host_info, dict):
+                hostname = str(host_info.get("matched_profile") or hostname)
+                os_label = str(host_info.get("os_version") or os_label)
+            elif isinstance(host_info, str) and host_info.strip():
+                hostname = host_info.strip()
+            res_info = tel.get("resources")
+            if isinstance(res_info, dict) and res_info.get("ram_total_gb"):
+                ram_free = res_info.get("ram_free_gb")
+                if ram_free is not None:
+                    ram_label = f"{float(ram_free):.1f}/{float(res_info['ram_total_gb']):.1f} GB RAM bos"
+                else:
+                    ram_label = f"{float(res_info['ram_total_gb']):.1f} GB RAM"
+        except Exception:
+            pass
+
+    drivers = _load_drivers().detect_drivers()
+    driver_status = {
+        name: bool(drivers.get(name))
+        for name in DEFAULT_DRIVER_ORDER
+    }
+
+    return {
+        "version": version,
+        "generation": generation,
+        "preset": preset,
+        "hostname": hostname,
+        "os": os_label,
+        "ram": ram_label,
+        "timestamp": timestamp,
+        "agents_count": agents_count,
+        "skills_count": skills_count,
+        "modules_count": modules_count,
+        "runs_count": runs_count,
+        "drivers": driver_status,
+    }
+
+
+def _command_map_payload() -> dict[str, Any]:
+    return {
+        "shortcuts": list(COMMAND_MAP_SHORTCUTS),
+        "groups": [
+            {
+                "title": grp["title"],
+                "commands": [{"usage": usage, "summary": desc} for usage, desc in grp["commands"]],
+            }
+            for grp in COMMAND_MAP
+        ],
+    }
+
+
+def _format_command_map(include_header: bool = True) -> str:
+    width = 100
+    lines: list[str] = []
+    if include_header:
+        lines.append("=" * width)
+        lines.append("  LINIX-COMPUTER  //  KOMUT HARITASI")
+        lines.append("=" * width)
+    for grp in COMMAND_MAP:
+        lines.append("")
+        lines.append(f"[{grp['title']}]")
+        lines.append("-" * width)
+        for usage, desc in grp["commands"]:
+            lines.append(f"  {usage:<49} {desc}")
+    lines.append("")
+    lines.append("-" * width)
+    lines.append("KISAYOLLAR: linix (acilis) | linix map | linix h | linix help | linix ? | linix status")
+    lines.append("=" * width)
+    return "\n".join(lines)
+
+
+def cmd_map(args: argparse.Namespace) -> int:
+    if args.json:
+        print(json.dumps(_command_map_payload(), ensure_ascii=False, indent=2))
+    else:
+        print(_format_command_map(include_header=True))
+    return 0
+
+
+def cmd_boot(args: argparse.Namespace) -> int:
+    snap = _read_boot_snapshot()
+    if args.json:
+        print(json.dumps({"boot": snap, "command_map": _command_map_payload()["groups"]}, ensure_ascii=False, indent=2))
+        return 0
+
+    width = 100
+    sys_parts = [snap["hostname"], snap["os"]]
+    if snap["ram"]:
+        sys_parts.append(snap["ram"])
+    sys_parts.append(snap["timestamp"])
+    drivers_txt = "  ".join(
+        f"{name}:{'OK' if ok else '--'}"
+        for name, ok in snap["drivers"].items()
+    )
+    ver_tag = f"v{snap['version']}" if not str(snap["version"]).startswith("v") else str(snap["version"])
+    lines = [
+        "=" * width,
+        f"  LINIX-COMPUTER {ver_tag}  //  AI-NATIVE DECLARATIVE OPERATING SYSTEM",
+        "=" * width,
+        f"  SISTEM     : {' | '.join(sys_parts)}",
+        f"  CEKIRDEK   : {snap['generation']} | profil={snap['preset']} | {snap['agents_count']} cekirdek ajan | {snap['skills_count']} beceri",
+        f"  SURUCULER  : {drivers_txt}",
+        f"  KOSUMLAR   : {snap['runs_count']} kayitli calistirma (linix ps ile goruntule)",
+        "-" * width,
+        _format_command_map(include_header=False),
+    ]
+    print("\n".join(lines))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="linix", description="Linix-Computer Cekirdek Calisma Zamani Motoru")
     sub = parser.add_subparsers(dest="command", required=True)
+
+    p_boot = sub.add_parser("boot", help="Bilgisayar acilis ekrani ve komut haritasi")
+    p_boot.add_argument("--json", action="store_true", help="JSON cikti uret")
+    p_boot.set_defaults(func=cmd_boot)
+
+    p_map = sub.add_parser("map", help="Komut haritasini goster")
+    p_map.add_argument("--json", action="store_true", help="JSON cikti uret")
+    p_map.set_defaults(func=cmd_map)
 
     p_run = sub.add_parser("run", help="Yonetilen AI gorev calistirmasi baslat")
     p_run.add_argument("task", help="Calistirilacak gorev metni")
